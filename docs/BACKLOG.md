@@ -14,18 +14,19 @@ Acceptance criteria:
 Java practice: none (setup).
 Size: S
 
-### P0-02 Install JDK 17, Maven, git and tmux on the server
+### P0-02 Install JDK 21, Maven and git on the server
 Status: Ready
-Why: the app is built and run on the server.
+Why: the app is built and run on the server. (No Claude Code there — see D9.)
 Acceptance criteria:
-- [ ] `sudo apt install openjdk-17-jdk maven git tmux` done
-- [ ] `java -version` shows 17
+- [ ] `sudo apt install openjdk-21-jdk maven git` done
+- [ ] `java -version` shows 21
 - [ ] `mvn -version` works
+- [ ] `git clone` of the repo works on the server
 Java practice: none (setup).
 Size: S
 
-### P0-03 First `/start` and `/wrap` in Claude Code
-Status: Ready
+### P0-03 First `/start` and `/wrap` in a cloud Claude Code session
+Status: In progress
 Why: check that the AI team works.
 Acceptance criteria:
 - [ ] `/start` shows today's task

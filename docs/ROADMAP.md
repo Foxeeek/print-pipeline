@@ -6,10 +6,10 @@ Work only on the current phase. A phase is done when every "Done when" item is t
 
 - Repo with the AI team files (CLAUDE.md, agents, commands, docs).
 - Cults API key in `.env` (not committed).
-- JDK 17, Maven, git and tmux on the home server.
+- JDK 21, Maven and git on the home server (app + database only).
 - Repo pushed to a private GitHub repo.
 
-**Done when:** `/start` works in Claude Code on the server and `java -version` shows 17.
+**Done when:** `/start` works in a cloud Claude Code session and `java -version` on the server shows 21.
 
 ## Phase 1 — Sales Tracker (MVP)
 
