@@ -1,6 +1,8 @@
 # Roadmap
 
-Work only on the current phase. A phase is done when every "Done when" item is true.
+**Rule: finish each phase before starting the next.** A phase is done when every "Done when" item is true. Work only on the current phase; new ideas go to the Parking lot in `docs/BACKLOG.md`.
+
+Not planned for now: Allegro (see D10).
 
 ## Phase 0 — Setup ← CURRENT
 
@@ -31,23 +33,60 @@ Work only on the current phase. A phase is done when every "Done when" item is t
 
 **Done when:** Foxeek can ask the java-tutor a question from his phone while the PC is off, and get an answer that knows the project.
 
-## Phase 3 — Model Catalog
+## Phase 3 — Model Catalog + price calculator
 
 - Entities: Model, Family, Status (Idea → Designed → Printed → Published).
 - CRUD + import of `docs/MODELS.md`.
 - Link published models to their Cults stats from Phase 1.
 - Button "generate new ideas" (team-lead agent via Phase 2), ideas land in the catalog as status Idea for Foxeek to approve or reject.
+- Price calculator for printed parts, from slicer data: filament grams and print time per model.
+  - Cost = grams × filament price per kg + print hours × hourly rate (power, wear). Price = cost + margin.
+  - Filament price, hourly rate and margin are settings, not hard-coded.
+  - Tests for the calculator.
 
-**Done when:** the spreadsheet is no longer needed.
+**Done when:** the spreadsheet is no longer needed, and for 3 real models the calculator gives the same cost and price as a hand calculation.
 
-## Phase 4 — Listing Generator
+## Phase 4 — Shop
+
+- Public site: home page and a gallery of works (photos of printed models from the catalog).
+- Sign-up and login with Spring Security. Roles: `ADMIN` (Foxeek) and `CUSTOMER`. Passwords stored hashed.
+- Customer account: profile, my orders, order status. A customer can delete their account and data (GDPR).
+- Orders: a customer orders a model; the price comes from the Phase 3 calculator.
+- Print queue (admin): all orders in order, and Foxeek changes the order status (for example New → Printing → Shipped → Done).
+- Public access through Cloudflare Tunnel on Foxeek's domain (no open ports on the router). The admin area is not routed through the tunnel; it opens only over Tailscale.
+- Terms of service and a GDPR privacy policy (what data, why, how long, how to delete it). Claude drafts them, Foxeek checks them.
+- Tests for the security rules (a `CUSTOMER` cannot open admin pages or other customers' orders).
+- Check the AVX rule before adding `cloudflared`.
+
+**Done when:** from a phone on mobile data (no Tailscale), a new person opens the site on Foxeek's domain, signs up, places an order and sees its status; Foxeek sees the order in the print queue and changes its status; admin pages do not open from the internet; the terms and the privacy policy are online.
+
+## Phase 5 — Marketing Content
+
+- AI captions and short video scripts per model (agents from Phase 2).
+- Short vertical videos from photos and renders with FFmpeg (slides, simple motion, text).
+- Files saved with the model in the catalog.
+- Check the AVX rule for FFmpeg; keep videos short so the old server CPU can make them.
+
+**Done when:** for one model, one click makes a caption and a short vertical video from its photos, and both are good enough to post without editing.
+
+## Phase 6 — Social
+
+- Instagram DMs through the official Instagram API: new DMs show in the app, an agent writes a draft, Foxeek edits and approves it, and only then it is sent. Nothing is sent without approval.
+- Replies within 24 hours of the customer's last message (Instagram's messaging window); the app shows how much time is left.
+- Instagram posting: publish a post or reel from Phase 5 content through the API.
+- TikTok: upload a video as a **draft only**; Foxeek finishes and posts it in the TikTok app.
+- Needs: Instagram professional account, Meta developer app, TikTok developer app. Tokens only in `.env`.
+
+**Done when:** a test DM gets an AI draft in the app, Foxeek approves it and the reply arrives on Instagram; one post is published from the app; one video lands in TikTok drafts; no message is ever sent without approval.
+
+## Phase 7 — Cults Listing Generator
 
 - Generate title, description and tags from catalog data (listing-writer agent).
 - Publish or update listings through the API **only if** the schema has the mutations for it. If not, export text for copy-paste.
 
 **Done when:** a new listing takes under 5 minutes.
 
-## Phase 5 — CAD Orchestration
+## Phase 8 — CAD Orchestration
 
 - A small worker on the PC asks the server for CAD jobs when the PC is on, runs the Fusion script with the model's parameters, and uploads the STL/STEP files back.
 
