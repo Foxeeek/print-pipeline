@@ -2,6 +2,17 @@
 
 Newest entry first.
 
+## 2026-12-07 — PC setup (SETUP.md)
+
+- Task: P0-02 Tools on the Windows PC — Done; P0-03 Repo on GitHub — In progress; P0-01 Cults key — Ready
+- What works now: git 2.55, Java 21 and gh 2.106.1 on the PC; gh logged in as Foxeeek, and git pushes through gh. `.env` exists with empty values and is git-ignored.
+- Repo: `Foxeeek/print-pipeline` (private) already existed with the morning version (Java 17, server as main place). The current files were committed on top of it (no force push), so the old history stays.
+- Open: PR #1 (branch `claude/jolly-goodall-qhcu03`, "Move main AI sessions to Claude Code cloud sessions") conflicts with D8/D9. Foxeek decides: close it or keep it.
+- Lesson: `gh auth login --web` in a terminal tab waits for Enter before it checks the browser approval; the device code expires after ~15 min.
+- Java learned: —
+- English to remember: —
+- Next: P0-01 (Cults key into `.env`), then `/wrap` to finish P0-03.
+
 ## 2026-12-06 (afternoon) — server check
 
 - Task: set up the server — partly done, then plan changed

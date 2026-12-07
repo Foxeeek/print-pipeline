@@ -10,25 +10,25 @@ Why: every API call needs it.
 Acceptance criteria:
 - [ ] Key generated in Cults → Settings → API
 - [ ] Saved in a password manager
-- [ ] Username and key written into `.env` (file is NOT committed)
+- [ ] Username and key written into `.env` (file is NOT committed) — `.env` exists with empty values; Foxeek fills them in
 Java practice: none (setup).
 Size: S
 
 ### P0-02 Tools on the Windows PC
-Status: Ready
+Status: Done (2026-12-07)
 Why: we write and test the code on the PC.
 Acceptance criteria:
-- [ ] `git --version` works
-- [ ] `gh --version` works and `gh auth status` shows logged in
-- [ ] `java -version` shows 21
+- [x] `git --version` works (2.55)
+- [x] `gh --version` works and `gh auth status` shows logged in (gh 2.106.1, account Foxeeek)
+- [x] `java -version` shows 21 (Temurin 21.0.12)
 Java practice: none (setup).
 Size: S
 
 ### P0-03 Repo on GitHub + first `/start` and `/wrap`
-Status: Ready
+Status: In progress
 Why: GitHub connects the PC and the server; check that the AI team works.
 Acceptance criteria:
-- [ ] Private repo `print-pipeline` on GitHub with the first commit
+- [x] Private repo `print-pipeline` on GitHub with the first commit (Foxeeek/print-pipeline)
 - [ ] `/start` shows today's task
 - [ ] `/wrap` adds an entry to docs/PROGRESS.md, commits and pushes
 Java practice: none (setup).
