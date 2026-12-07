@@ -4,13 +4,16 @@ Read this file at the start of every session. It is the single source of rules.
 
 ## What this project is
 
-A Java / Spring Boot web app that automates Foxeek's 3D-model business on Cults3D:
+A Java / Spring Boot web app that automates Foxeek's 3D-model business: model files on Cults3D, printed parts in his own shop, and social media. The parts below are the phases in `docs/ROADMAP.md`, in order (D10):
 
 1. **Sales Tracker** — pull models, views and sales from the Cults3D API, store them, show stats per model on a dashboard.
 2. **Agent Chats** — pages in the web app to chat with each AI agent (team-lead, java-tutor, listing-writer) from the phone.
-3. **Model Catalog** — the list of models we plan, design, print and publish (replaces the spreadsheet).
-4. **Listing Generator** — titles, tags and descriptions (EN + DE).
-5. **CAD Orchestration** — start parametric Fusion 360 scripts and collect STL files.
+3. **Model Catalog + price calculator** — the list of models we plan, design, print and publish (replaces the spreadsheet); print price from slicer data (grams, time).
+4. **Shop** — public site with a gallery, sign-up/login (roles ADMIN and CUSTOMER), orders, print queue and order status. Public through Cloudflare Tunnel; the admin area stays private. Terms of service and GDPR privacy policy.
+5. **Marketing Content** — AI captions and scripts, short videos from photos and renders with FFmpeg.
+6. **Social** — Instagram DMs (AI drafts, Foxeek approves, reply within 24 h) and posting; TikTok upload as draft only.
+7. **Cults Listing Generator** — titles, tags and descriptions (EN + DE).
+8. **CAD Orchestration** — start parametric Fusion 360 scripts and collect STL files.
 
 The project has **two goals with equal weight**:
 - a working product that earns money;
