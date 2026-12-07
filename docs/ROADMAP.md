@@ -51,7 +51,7 @@ Not planned for now: Allegro (see D10).
 - Public site: home page and a gallery of works (photos of printed models from the catalog).
 - Sign-up and login with Spring Security. Roles: `ADMIN` (Foxeek) and `CUSTOMER`. Passwords stored hashed.
 - Customer account: profile, my orders, order status. A customer can delete their account and data (GDPR).
-- Orders: a customer orders a model; the price comes from the Phase 3 calculator.
+- Orders: a customer orders a model; the price comes from the Phase 3 calculator. No online payment in this phase (D10).
 - Print queue (admin): all orders in order, and Foxeek changes the order status (for example New → Printing → Shipped → Done).
 - Public access through Cloudflare Tunnel on Foxeek's domain (no open ports on the router). The admin area is not routed through the tunnel; it opens only over Tailscale.
 - Terms of service and a GDPR privacy policy (what data, why, how long, how to delete it). Claude drafts them, Foxeek checks them.

@@ -44,6 +44,7 @@ The team-lead agent splits Phase 1 into tasks when Phase 0 is done.
 - The old folder `~/print-pipeline` on the server (from the first setup, never pushed) can be deleted once the server clones the repo from GitHub in Phase 1.
 - Move tasks from this file to GitHub Issues.
 - Printables as a second platform.
+- Online payment in the shop (Phase 4 takes orders only, D10).
 - Modular Phone Farm system as its own product line (tracked in docs/MODELS.md, standard in D7).
 - Pharma validation templates (URS, IQ/OQ/PQ) on Etsy/Gumroad.
 - Summary of Foxeek's old EPAM tutor chat as `docs/learning-history.md`, so the java-tutor knows what he already covered.
