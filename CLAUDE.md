@@ -4,12 +4,13 @@ Read this file at the start of every session. It is the single source of rules.
 
 ## What this project is
 
-A Java / Spring Boot app that automates Foxeek's 3D-model business on Cults3D:
+A Java / Spring Boot web app that automates Foxeek's 3D-model business on Cults3D:
 
-1. **Sales Tracker** — pull models, views and sales from the Cults3D API, store them, show stats per model.
-2. **Model Catalog** — the list of models we plan, design, print and publish (replaces the spreadsheet).
-3. **Listing Generator** — titles, tags and descriptions (EN + DE).
-4. **CAD Orchestration** — start parametric Fusion 360 scripts and collect STL files.
+1. **Sales Tracker** — pull models, views and sales from the Cults3D API, store them, show stats per model on a dashboard.
+2. **Agent Chats** — pages in the web app to chat with each AI agent (team-lead, java-tutor, listing-writer) from the phone.
+3. **Model Catalog** — the list of models we plan, design, print and publish (replaces the spreadsheet).
+4. **Listing Generator** — titles, tags and descriptions (EN + DE).
+5. **CAD Orchestration** — start parametric Fusion 360 scripts and collect STL files.
 
 The project has **two goals with equal weight**:
 - a working product that earns money;
@@ -34,19 +35,21 @@ The project has **two goals with equal weight**:
 
 ## Stack
 
-- Java 17 (the Debian 12 default, `openjdk-17-jdk`), Spring Boot (latest stable that supports Java 17), Maven
+- Java 21, Spring Boot (latest stable), Maven via the Maven wrapper (`mvnw`)
 - PostgreSQL, Spring Data JPA
 - GraphQL client for the Cults3D API (choose with the java-tutor in Phase 1)
 - JUnit 5 + Mockito
 - Docker Compose
-- CAD: Fusion 360 on Foxeek's Windows PC. Its API is Python. **Java does not make geometry**; it only starts scripts and collects files.
+- CAD: Fusion 360 on the Windows PC. Its API is Python. **Java does not make geometry**; it only starts scripts and collects files.
 
 ## Where things run
 
-- **Home server = main place.** Dell OptiPlex 755, Debian 12, 8 GB RAM, reached over Tailscale. The repo, the app, the database and the main Claude Code sessions (team-lead, java-tutor, listing-writer) live here. Foxeek connects with SSH from his PC and works inside `tmux`, so a session keeps running when he disconnects.
-  - Its CPU is an old Core 2 with **no AVX**. Do not add software that needs AVX (check before adding any Docker image or native library). Java 17 and PostgreSQL are fine. Keep memory use small.
-- **Windows PC = CAD only.** The cad-engineer works in a Claude Code session on the PC, because Fusion 360 and its MCP server run there.
-- **Git keeps both in sync.** Always `git pull` before work and `git push` after `/wrap`, on both machines.
+- **Windows PC = where we work.** Claude Code (desktop app) runs here for everything: code, docs, and CAD with Fusion 360. Foxeek's PC: Intel i3-10100F.
+- **Home server = where the app runs.** Dell OptiPlex 755, **Debian 13, Java 21 installed**, 8 GB RAM, reached over Tailscale. It runs the app and PostgreSQL (Docker Compose) and gets new code from GitHub. Foxeek opens the app from his phone over Tailscale.
+  - Its CPU is an old Core 2 with **no AVX**. Do not add software that needs AVX (check before adding any Docker image or native library). Java 21 and PostgreSQL are fine. Keep memory use small.
+  - Claude Code on the server works **only as v2.0.0** (installed with npm) and **only with `--model claude-sonnet-5-5`**. Newer versions crash with "Illegal instruction". **Never run `claude update` on the server.**
+  - Remote Control is not possible on this server.
+- **GitHub (private repo) connects them.** Always `git pull` before work and `git push` after `/wrap`.
 
 ## Cults3D API facts
 
@@ -79,8 +82,9 @@ The project has **two goals with equal weight**:
 
 ## Session routine
 
-- `/start` — begin a session (read memory files, pick today's task).
-- `/wrap` — end a session (update memory files, commit).
+- `/start` — begin a session (pull, read memory files, pick today's task).
+- `/wrap` — end a session (update memory files, commit, push).
+- After `/wrap`, Foxeek types `/clear` and starts the next session fresh. Progress lives in the docs, not in the chat.
 
 ## Scope rule
 

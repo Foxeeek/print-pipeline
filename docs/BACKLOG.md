@@ -10,26 +10,27 @@ Why: every API call needs it.
 Acceptance criteria:
 - [ ] Key generated in Cults → Settings → API
 - [ ] Saved in a password manager
-- [ ] `.env` created from `.env.example` with username and key (file is NOT committed)
+- [ ] Username and key written into `.env` (file is NOT committed)
 Java practice: none (setup).
 Size: S
 
-### P0-02 Install JDK 17, Maven, git and tmux on the server
+### P0-02 Tools on the Windows PC
 Status: Ready
-Why: the app is built and run on the server.
+Why: we write and test the code on the PC.
 Acceptance criteria:
-- [ ] `sudo apt install openjdk-17-jdk maven git tmux` done
-- [ ] `java -version` shows 17
-- [ ] `mvn -version` works
+- [ ] `git --version` works
+- [ ] `gh --version` works and `gh auth status` shows logged in
+- [ ] `java -version` shows 21
 Java practice: none (setup).
 Size: S
 
-### P0-03 First `/start` and `/wrap` in Claude Code
+### P0-03 Repo on GitHub + first `/start` and `/wrap`
 Status: Ready
-Why: check that the AI team works.
+Why: GitHub connects the PC and the server; check that the AI team works.
 Acceptance criteria:
+- [ ] Private repo `print-pipeline` on GitHub with the first commit
 - [ ] `/start` shows today's task
-- [ ] `/wrap` adds an entry to docs/PROGRESS.md and makes the first commit
+- [ ] `/wrap` adds an entry to docs/PROGRESS.md, commits and pushes
 Java practice: none (setup).
 Size: S
 
@@ -39,7 +40,10 @@ The team-lead agent splits Phase 1 into tasks when Phase 0 is done.
 
 ## Parking lot (ideas, not now)
 
+- New home server with an AVX2 CPU (any used Intel 4th gen or newer, e.g. OptiPlex 7020/9020 or a 1L "Micro" PC, roughly 200–400 zł): runs the newest Claude Code and Remote Control, and uses less power. First thing to buy with Cults money.
+- The old folder `~/print-pipeline` on the server (from the first setup, never pushed) can be deleted once the server clones the repo from GitHub in Phase 1.
 - Move tasks from this file to GitHub Issues.
 - Printables as a second platform.
-- Modular Phone Farm system as its own product line (design is in Phase "CAD", tracked in docs/MODELS.md).
+- Modular Phone Farm system as its own product line (tracked in docs/MODELS.md, standard in D7).
 - Pharma validation templates (URS, IQ/OQ/PQ) on Etsy/Gumroad.
+- Summary of Foxeek's old EPAM tutor chat as `docs/learning-history.md`, so the java-tutor knows what he already covered.

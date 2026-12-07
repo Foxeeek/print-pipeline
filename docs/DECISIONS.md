@@ -1,7 +1,7 @@
 # Decisions
 
-## D1 — Java 17 + Spring Boot + PostgreSQL (2026-12-06)
-Why: it is what Foxeek learns at EPAM, and it is what junior Java jobs ask for. Java 17 is the Debian 12 default, so it installs with one `apt` command on the server.
+## D1 — Java 21 + Spring Boot + PostgreSQL (2026-12-06)
+Why: it is what Foxeek learns at EPAM and what junior Java jobs ask for. Java 21 is already on the server (Debian 13). Maven runs through the wrapper (`mvnw`).
 
 ## D2 — Foxeek writes the core logic (2026-12-06)
 AI writes boilerplate, configs and skeletons, and reviews code. Core logic and tests are Foxeek's.
@@ -20,10 +20,14 @@ Why: Fusion's API is Python; no reason to fight it.
 ## D6 — Secrets only in .env (2026-12-06)
 `.env` is git-ignored. Never commit or print a key.
 
-## D8 — Server is the main place, PC is for CAD only (2026-12-06)
-Repo, app, database and main Claude Code sessions run on the home server (SSH + tmux). Fusion 360 work runs on the PC. Git keeps them in sync.
-Why: Foxeek wants the system to live on the server; Fusion only runs on Windows.
-
 ## D7 — Modular Phone Farm standard (2026-12-06)
 Pitch 15 mm, modules 2/3/5/10, sliding dovetail, M8 rods for floors, 120 mm fan module = 8 pitches.
 Why: one system instead of many separate racks; higher price per sale.
+
+## D8 — Work on the PC, run on the server (2026-12-06)
+Claude Code (desktop app) on the Windows PC for all work, including CAD. The home server only runs the app and the database and gets code from GitHub.
+Why: the server CPU has no AVX, so only Claude Code v2.0.0 runs there and Remote Control is impossible.
+
+## D9 — Agent chats inside our web app (2026-12-06)
+Phone access to the agents goes through chat pages in our own app on the server, which call Claude Code headless (`claude -p --model claude-sonnet-5-5`). Fallback: Anthropic API key.
+Why: the server is always on; the PC is not. Also a good Java task (processes, JSON, web UI).
