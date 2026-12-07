@@ -2,6 +2,14 @@
 
 Newest entry first.
 
+## 2026-12-07 — Phase 0 done, new roadmap
+
+- Task: P0-01 Generate the Cults API key — Done; P0-03 Repo on GitHub + first `/start` and `/wrap` — Done. **Phase 0 is done.**
+- What works now: Cults username and key are in `.env` (filled, not tracked). Old PR #1 (cloud-sessions plan) closed. Roadmap reordered to 8 phases (D10): Sales Tracker, Agent Chats, Model Catalog + price calculator, Shop, Marketing Content, Social, Cults Listing Generator, CAD Orchestration. Finish each phase before the next. No Allegro. Shop takes orders only, no online payment (idea in Parking lot). CLAUDE.md lists the 8 parts.
+- Java learned: —
+- English to remember: —
+- Next: Phase 1 — the team-lead splits it into tasks at the next `/start` (first: explore the Cults GraphQL schema).
+
 ## 2026-12-07 — PC setup (SETUP.md)
 
 - Task: P0-02 Tools on the Windows PC — Done; P0-03 Repo on GitHub — In progress; P0-01 Cults key — Ready

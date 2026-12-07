@@ -4,7 +4,7 @@
 
 Not planned for now: Allegro (see D10).
 
-## Phase 0 — Setup ← CURRENT
+## Phase 0 — Setup ✓ DONE (2026-12-07)
 
 - On the Windows PC: Git, GitHub CLI (`gh`), JDK 21.
 - Repo with the AI team files pushed to a private GitHub repo.
@@ -12,7 +12,7 @@ Not planned for now: Allegro (see D10).
 
 **Done when:** `/start` works in Claude Code on the PC and the repo is on GitHub.
 
-## Phase 1 — Sales Tracker (MVP)
+## Phase 1 — Sales Tracker (MVP) ← CURRENT
 
 - Explore the Cults GraphQL schema; save it to `docs/cults-schema.graphql`.
 - Spring Boot app that fetches my creations, views and sales from the API.

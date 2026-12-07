@@ -5,12 +5,12 @@ Statuses: Ready | In progress | Done | Blocked. Max 5 tasks in Ready. Every task
 ## Phase 0 — Setup
 
 ### P0-01 Generate the Cults API key
-Status: Ready
+Status: Done (2026-12-07)
 Why: every API call needs it.
 Acceptance criteria:
-- [ ] Key generated in Cults → Settings → API
-- [ ] Saved in a password manager
-- [ ] Username and key written into `.env` (file is NOT committed) — `.env` exists with empty values; Foxeek fills them in
+- [x] Key generated in Cults → Settings → API
+- [x] Saved in a password manager (Foxeek confirmed)
+- [x] Username and key written into `.env` (file is NOT committed; checked: both filled, not tracked)
 Java practice: none (setup).
 Size: S
 
@@ -25,12 +25,12 @@ Java practice: none (setup).
 Size: S
 
 ### P0-03 Repo on GitHub + first `/start` and `/wrap`
-Status: In progress
+Status: Done (2026-12-07)
 Why: GitHub connects the PC and the server; check that the AI team works.
 Acceptance criteria:
 - [x] Private repo `print-pipeline` on GitHub with the first commit (Foxeeek/print-pipeline)
-- [ ] `/start` shows today's task
-- [ ] `/wrap` adds an entry to docs/PROGRESS.md, commits and pushes
+- [x] `/start` shows today's task
+- [x] `/wrap` adds an entry to docs/PROGRESS.md, commits and pushes
 Java practice: none (setup).
 Size: S
 
