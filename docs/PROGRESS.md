@@ -2,6 +2,19 @@
 
 Newest entry first.
 
+## 2026-12-08 — Phase 1 planned, Cults schema saved
+
+- Task: P1-01 Save the Cults GraphQL schema — Done
+- What works now: the team-lead split Phase 1 into 22 tasks (P1-01 … P1-22). 4 tasks are Ready now (P1-02 … P1-05). The plan is to finish by the end of January 2027. Introspection works (HTTP 200, 77 types). The schema is saved as SDL in `docs/cults-schema.graphql`: 0 key hits, and the raw JSON stays outside the repo.
+- Found in the schema:
+  - my creations = `myself → creationsBatch`; my sales = `myself → salesBatch`
+  - both use paging: `limit` (1–100, default 15) + `offset`
+  - `me` and `User.salesBatch` are deprecated → use `myself`
+  - mutations `createCreation` / `updateCreation` exist → good news for Phase 7 (publish listings through the API)
+- Java learned: — (no Java today). GraphQL basics: introspection, the schema is the "menu" of the API, `field: Type`, `!` = never null, `[X]` = list, arguments with default values, `@deprecated`.
+- English to remember: no mistakes today. Useful phrase: "I want to do at least a little before bed."
+- Next: P1-02 Try two queries by hand: my creations and my sales.
+
 ## 2026-12-07 — Phase 0 done, new roadmap
 
 - Task: P0-01 Generate the Cults API key — Done; P0-03 Repo on GitHub + first `/start` and `/wrap` — Done. **Phase 0 is done.**
