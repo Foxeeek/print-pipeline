@@ -1,0 +1,54 @@
+# Cults3D GraphQL queries for the Sales Tracker (P1-02, 2026-12-08).
+# Written by Foxeek from docs/cults-schema.graphql, tested by hand against https://cults3d.com/graphql (HTTP 200).
+# Queries only, no results. Never select `buyer` or `user` on Sale: we do not store buyer data.
+#
+# Paging: `limit` 1–100 (default 15) + `offset`. `total` = number of items on all pages.
+# Ids are opaque Strings (Base64 of "Creation/123" or "Sale/123"), not numbers.
+# Money: `cents` is an Int (400 = 4.00 EUR). Use cents, not `value` (Float).
+
+# Query 1 — my creations: id, name, slug, views, price
+query MyCreations {
+  myself {
+    creationsBatch(limit: 100) {
+      total
+      results {
+        identifier
+        name
+        slug
+        viewsCount
+        price {
+          cents
+          currency
+        }
+      }
+    }
+  }
+}
+
+# Query 2 — my sales: id, date, which model, money
+# income     = "Amount without commission" (what Foxeek gets, net)
+# totalTaxed = "Total including VAT" (what the buyer pays, gross)
+# createdAt has a time zone offset (e.g. +01:00), keep it in mind for revenue per month.
+# creation can be null (schema: `creation: Creation`), e.g. if a model is deleted.
+query MySales {
+  myself {
+    salesBatch(limit: 100) {
+      total
+      results {
+        id
+        createdAt
+        creation {
+          identifier
+        }
+        income {
+          cents
+          currency
+        }
+        totalTaxed {
+          cents
+          currency
+        }
+      }
+    }
+  }
+}

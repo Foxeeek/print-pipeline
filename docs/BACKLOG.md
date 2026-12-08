@@ -56,28 +56,28 @@ Java practice: none (setup). New word: *introspection* = asking a GraphQL API to
 Size: S (≤30 min)
 
 ### P1-02 Try two queries by hand: my creations and my sales
-Status: Ready
+Status: Done (2026-12-08)
 Why: check that the API really gives views and sales before we write any Java.
 Who: Foxeek writes the two queries from the schema. Claude runs them (key read from `.env`, same rule as P1-01) and shows the results.
 Acceptance criteria:
-- [ ] Query 1 "my creations" returns for each model: Cults id, name, URL or slug, price, views
-- [ ] Query 2 "my sales" returns for each sale: id, date, which model, amount, currency
-- [ ] Answered: is there paging (limit/offset or cursor)? What is the max page size?
-- [ ] Answered: is the amount what Foxeek gets (net) or what the buyer pays (gross)? Checked with 2 sales on the Cults dashboard
-- [ ] Both queries saved in `docs/cults-queries.graphql` (queries only, no results). No buyer names or emails anywhere in the repo
-- [ ] If the API has no views per model or no sale dates: Status → Blocked, and the team-lead changes the plan
+- [x] Query 1 "my creations" returns for each model: Cults id, name, URL or slug, price, views (HTTP 200, 5 creations)
+- [x] Query 2 "my sales" returns for each sale: id, date, which model, amount, currency (HTTP 200, 27 sales = baseline)
+- [x] Answered: is there paging (limit/offset or cursor)? What is the max page size? (`limit` 1–100 + `offset`; `total` = all items)
+- [x] Answered: is the amount what Foxeek gets (net) or what the buyer pays (gross)? Checked with 2 sales on the Cults dashboard (`income` = net, matches; `totalTaxed` = gross; see D11)
+- [x] Both queries saved in `docs/cults-queries.graphql` (queries only, no results). No buyer names or emails anywhere in the repo
+- [x] If the API has no views per model or no sale dates: Status → Blocked, and the team-lead changes the plan (not needed: both exist)
 Java practice: none (GraphQL). Learn: query, field, argument, paging.
 Size: S (≤30 min)
 
-### P1-03 Choose the GraphQL client (D11)
+### P1-03 Choose the GraphQL client (D12)
 Status: Ready
 Why: CLAUDE.md says we pick it with the java-tutor in Phase 1; every API task depends on it.
-Who: Foxeek with the java-tutor. Foxeek writes D11 in his own words; Claude checks facts and English.
+Who: Foxeek with the java-tutor. Foxeek writes D12 in his own words; Claude checks facts and English.
 Acceptance criteria:
 - [ ] Compared 2 options: (A) Spring for GraphQL `HttpSyncGraphQlClient` (synchronous, built on `RestClient`, no WebFlux) vs (B) plain Spring `RestClient` that POSTs `{"query": ..., "variables": ...}` and maps the JSON to records
 - [ ] Compared on 4 points: extra dependencies, how Basic auth is set, how the response becomes Java records, how easy it is to test
 - [ ] Foxeek can say in 2 sentences what both do under the hood (one HTTP POST with JSON)
-- [ ] D11 written in `docs/DECISIONS.md`: the choice + why (2–3 lines)
+- [ ] D12 written in `docs/DECISIONS.md`: the choice + why (2–3 lines)
 Java practice: Spring — what a "starter" dependency is, and how the client becomes a bean that Spring injects (dependency injection).
 Size: S (≤30 min)
 
@@ -87,7 +87,7 @@ Why: we need a running app before any feature.
 Who: Claude writes the build files and config (allowed by CLAUDE.md): `pom.xml`, Maven wrapper, main class, `application.yml`, one context test. Foxeek runs it and answers the check question.
 Acceptance criteria:
 - [ ] Java 21, Spring Boot latest stable, Maven wrapper (`mvnw`, `mvnw.cmd`)
-- [ ] Dependencies now: Web, the GraphQL client from D11, Test. No JPA yet (it needs a database; it comes in P1-09)
+- [ ] Dependencies now: Web, the GraphQL client from D12, Test. No JPA yet (it needs a database; it comes in P1-09)
 - [ ] `application.yml` gets `CULTS_USERNAME` and `CULTS_API_KEY` from `.env` (e.g. `spring.config.import: optional:file:.env[.properties]`). No key in any committed file
 - [ ] `.\mvnw.cmd test` passes on the PC
 - [ ] `.\mvnw.cmd spring-boot:run` starts on port 8080 with no errors

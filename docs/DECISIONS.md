@@ -35,3 +35,7 @@ Why: the server is always on; the PC is not. Also a good Java task (processes, J
 ## D10 — New phase order; finish each phase first (2026-12-07)
 Order: 1 Sales Tracker, 2 Agent Chats, 3 Model Catalog + price calculator, 4 Shop, 5 Marketing Content, 6 Social, 7 Cults Listing Generator, 8 CAD Orchestration. A phase starts only when the one before it is done. No Allegro for now. The Phase 4 shop takes orders only, with no online payment for now.
 Why: Foxeek's priority — the shop, marketing and social channels come before the Cults listing generator and CAD automation. One phase at a time keeps the scope small.
+
+## D11 — Revenue = Cults `income`, money in cents (2026-12-08)
+Revenue in the Sales Tracker uses `Sale.income` (net: what Foxeek gets after the 20% Cults commission, VAT not included). Money is stored as whole cents (`Money.cents`), never as `Money.value` (Float). Cults ids are opaque Strings.
+Why: checked by hand on 2 sales (P1-02): `income` matches the Cults dashboard. Cents and `BigDecimal` have no rounding errors; `double` does.

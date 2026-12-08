@@ -2,6 +2,21 @@
 
 Newest entry first.
 
+## 2026-12-08 — First real data from the Cults API
+
+- Task: P1-02 Try two queries by hand: my creations and my sales — Done
+- What works now: Foxeek wrote both queries from the schema; they are saved in `docs/cults-queries.graphql` (queries only, no results, no buyer data). Query 1: 5 creations with `identifier`, name, slug, `viewsCount`, price. Query 2: 27 sales (= baseline) with `createdAt`, `creation.identifier`, `income`, `totalTaxed`.
+  - Paging: `limit` 1–100 + `offset`; `total` = all items. 5 creations and 27 sales fit in one page.
+  - `income` = net (what Foxeek gets); Cults keeps 20% of the price, VAT on top. Checked on 2 sales on the Cults dashboard (2.71 € and 1.60 €). Decision D11.
+  - Real income: 52.33 € net (buyers paid 67.21 €) in ~12.5 months ≈ 4.2 €/month, a bit below the 5 €/month baseline.
+  - Ids are Base64 Strings (`Creation/123`), not numbers. `createdAt` has a time zone offset. `Sale.creation` can be null.
+- Java learned: — (no Java). GraphQL: a query is a path through the schema; selection set (no `SELECT *`); arguments; an object field (`Money`) needs its own `{ }`; avoid `@deprecated` fields; money as cents (Int), not Float.
+- English to remember:
+  - "to make that i must to create new package?" → "To do that, do I need to create a new package?"
+  - "I must to create" → "I must create" (no "to" after *must*)
+  - "Що тут взагалі відбувається…" → "What is going on here? What should I do? I'm confused."
+- Next: P1-03 Choose the GraphQL client (D12).
+
 ## 2026-12-08 — Phase 1 planned, Cults schema saved
 
 - Task: P1-01 Save the Cults GraphQL schema — Done
