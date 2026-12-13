@@ -2,6 +2,25 @@
 
 Newest entry first.
 
+## 2026-12-13 — GraphQL client chosen, Spring Boot app starts
+
+- Task: P1-03 Choose the GraphQL client (D12) — Done; P1-04 Spring Boot skeleton that starts — Done
+- What works now:
+  - D12: we use `HttpSyncGraphQlClient` from `spring-graphql`, built on a `RestClient` with Basic auth. Main reason: GraphQL sends errors with HTTP 200, and this client handles `errors` for us.
+  - Spring Boot **4.2.0** app (Java 21, package `com.foxeek.printpipeline`). Maven wrapper 3.3.4 → Maven 3.9.16 (no Maven install needed). Dependencies: `starter-webmvc`, `starter-restclient`, `spring-graphql`, `starter-test`. No JPA yet.
+  - `application.yml` reads `CULTS_USERNAME` / `CULTS_API_KEY` from `.env` (`optional:file:.env[.properties]`). No key in any file; 0 key hits in the run log.
+  - `.\mvnw.cmd test` passes (1 context test). `.\mvnw.cmd spring-boot:run` starts on port 8080 in ~1.4 s. Foxeek ran both on the PC.
+  - Mockito is loaded as a Java agent in surefire (no JDK warning). `mvnw` is executable in git and keeps LF endings (`.gitattributes`) for the Linux server.
+- Java learned:
+  - Type erasure: `List<CreationDto>.class` does not exist, because generic types are erased at runtime.
+  - Both GraphQL clients do the same under the hood: one POST with the query as JSON; the answer is JSON with `data` and `errors`.
+  - `@SpringBootApplication` = `@EnableAutoConfiguration` + `@ComponentScan` + `@SpringBootConfiguration`. Component scan looks only in the main class's package and its sub-packages.
+- English to remember:
+  - "I return from 1 week pause, what heppand" → "I'm back after a one-week break. What happened?"
+  - "I don't know what write" → "I don't know what to write"
+  - "what you wait in D12 ?" → "What do you expect in D12?"
+- Next: P1-05 First real data: log my creations from the API. (Only 1 task in Ready now: the team-lead should move P1-06 … P1-09 to Ready at the next `/start`.)
+
 ## 2026-12-08 — First real data from the Cults API
 
 - Task: P1-02 Try two queries by hand: my creations and my sales — Done

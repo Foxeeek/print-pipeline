@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: print-pipeline
+  config:
+    # Read KEY=value lines from .env (git-ignored) as properties.
+    # "optional:" = no error if the file is missing (e.g. in Docker, where real env vars are used).
+    import: optional:file:.env[.properties]
+
+server:
+  port: 8080
+
+cults:
+  graphql-url: https://cults3d.com/graphql
+  # Values come from .env or env vars. Never put a real key in this file.
+  username: ${CULTS_USERNAME}
+  api-key: ${CULTS_API_KEY}

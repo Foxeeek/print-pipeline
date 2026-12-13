@@ -70,29 +70,30 @@ Java practice: none (GraphQL). Learn: query, field, argument, paging.
 Size: S (≤30 min)
 
 ### P1-03 Choose the GraphQL client (D12)
-Status: Ready
+Status: Done (2026-12-13)
 Why: CLAUDE.md says we pick it with the java-tutor in Phase 1; every API task depends on it.
 Who: Foxeek with the java-tutor. Foxeek writes D12 in his own words; Claude checks facts and English.
 Acceptance criteria:
-- [ ] Compared 2 options: (A) Spring for GraphQL `HttpSyncGraphQlClient` (synchronous, built on `RestClient`, no WebFlux) vs (B) plain Spring `RestClient` that POSTs `{"query": ..., "variables": ...}` and maps the JSON to records
-- [ ] Compared on 4 points: extra dependencies, how Basic auth is set, how the response becomes Java records, how easy it is to test
-- [ ] Foxeek can say in 2 sentences what both do under the hood (one HTTP POST with JSON)
-- [ ] D12 written in `docs/DECISIONS.md`: the choice + why (2–3 lines)
+- [x] Compared 2 options: (A) Spring for GraphQL `HttpSyncGraphQlClient` (synchronous, built on `RestClient`, no WebFlux) vs (B) plain Spring `RestClient` that POSTs `{"query": ..., "variables": ...}` and maps the JSON to records
+- [x] Compared on 4 points: extra dependencies, how Basic auth is set, how the response becomes Java records, how easy it is to test
+- [x] Foxeek can say in 2 sentences what both do under the hood (one HTTP POST with JSON): "Both send a POST request with the query as JSON. It returns JSON with data and errors."
+- [x] D12 written in `docs/DECISIONS.md`: the choice + why (2–3 lines) (Foxeek chose A for the reason "it handles GraphQL errors for me"; he started the D12 template, Claude filled it in from his chat answers)
 Java practice: Spring — what a "starter" dependency is, and how the client becomes a bean that Spring injects (dependency injection).
 Size: S (≤30 min)
 
 ### P1-04 Spring Boot skeleton that starts
-Status: Ready
+Status: Done (2026-12-13)
 Why: we need a running app before any feature.
 Who: Claude writes the build files and config (allowed by CLAUDE.md): `pom.xml`, Maven wrapper, main class, `application.yml`, one context test. Foxeek runs it and answers the check question.
 Acceptance criteria:
-- [ ] Java 21, Spring Boot latest stable, Maven wrapper (`mvnw`, `mvnw.cmd`)
-- [ ] Dependencies now: Web, the GraphQL client from D12, Test. No JPA yet (it needs a database; it comes in P1-09)
-- [ ] `application.yml` gets `CULTS_USERNAME` and `CULTS_API_KEY` from `.env` (e.g. `spring.config.import: optional:file:.env[.properties]`). No key in any committed file
-- [ ] `.\mvnw.cmd test` passes on the PC
-- [ ] `.\mvnw.cmd spring-boot:run` starts on port 8080 with no errors
-- [ ] `target/` is in `.gitignore`
-- [ ] Foxeek explains in chat what `@SpringBootApplication` turns on (3 things)
+- [x] Java 21, Spring Boot latest stable, Maven wrapper (`mvnw`, `mvnw.cmd`) (Boot 4.2.0, wrapper 3.3.4 → Maven 3.9.16; `mvnw` is executable in git and has LF line endings via `.gitattributes`)
+- [x] Dependencies now: Web, the GraphQL client from D12, Test. No JPA yet (it needs a database; it comes in P1-09) (`starter-webmvc`, `starter-restclient`, `spring-graphql`, `starter-test`; Mockito loaded as a Java agent, so no JDK warning)
+- [x] `application.yml` gets `CULTS_USERNAME` and `CULTS_API_KEY` from `.env` (e.g. `spring.config.import: optional:file:.env[.properties]`). No key in any committed file
+- [x] `.\mvnw.cmd test` passes on the PC (Claude ran it: 1 test, 0 failures)
+- [x] `.\mvnw.cmd spring-boot:run` starts on port 8080 with no errors (Claude ran it: started in 1.4 s, `/` gives 404 as expected, 0 key hits in the log)
+- [x] `target/` is in `.gitignore`
+- [x] Foxeek runs both commands himself on the PC (both worked)
+- [x] Foxeek explains in chat what `@SpringBootApplication` turns on (3 things): "auto-configuration, component scan, and configuration"
 Java practice: Spring Boot basics — what `@SpringBootApplication` does and how Spring finds your classes (component scan).
 Size: S (≤30 min)
 

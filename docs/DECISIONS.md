@@ -39,3 +39,7 @@ Why: Foxeek's priority — the shop, marketing and social channels come before t
 ## D11 — Revenue = Cults `income`, money in cents (2026-12-08)
 Revenue in the Sales Tracker uses `Sale.income` (net: what Foxeek gets after the 20% Cults commission, VAT not included). Money is stored as whole cents (`Money.cents`), never as `Money.value` (Float). Cults ids are opaque Strings.
 Why: checked by hand on 2 sales (P1-02): `income` matches the Cults dashboard. Cents and `BigDecimal` have no rounding errors; `double` does.
+
+## D12 — GraphQL client = `HttpSyncGraphQlClient` (2026-12-13)
+We use `HttpSyncGraphQlClient` from `spring-graphql`, built on a `RestClient` with HTTP Basic auth (Cults username + API key from `.env`). Under the hood it sends a POST with the query as JSON and gets back JSON with `data` and `errors`.
+Why: GraphQL returns errors with HTTP 200, and this client handles `errors` for us (plain `RestClient` would need our own check). Also it maps only one path of the answer (e.g. `myself.creationsBatch`) to records, so we write fewer records. Cost: extra dependencies (`graphql-java`, `reactor-core`).

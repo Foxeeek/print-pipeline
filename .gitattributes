@@ -1,0 +1,3 @@
+# mvnw must keep LF line endings so it runs on the Linux server
+/mvnw text eol=lf
+*.cmd text eol=crlf
