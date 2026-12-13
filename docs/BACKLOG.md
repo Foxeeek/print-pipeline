@@ -110,27 +110,93 @@ Acceptance criteria:
 Java practice: type erasure — generic types are gone at runtime, so the client needs a type hint (`toEntityList(CreationDto.class)` or `ParameterizedTypeReference<List<CreationDto>>`).
 Size: S (≤30 min)
 
+### P1-06 Fetch my sales and log them
+Status: Done (2026-12-13)
+Why: sales are the money; after this task the app sees every sale and the real net income.
+Who: Claude writes `dto/SaleDto` and the small nested record(s) it needs, from the `MySales` query in `docs/cults-queries.graphql`. (Like in P1-05, Foxeek may write the DTOs himself; Claude then reviews them.) Foxeek writes `CultsClient.fetchMySales()` and extends the temporary `CreationsLogRunner` to log the sales. (In the end Foxeek wrote `SaleDto`, `SaleCreationDto`, `fetchMySales()` and a separate temporary `SalesLogRunner`; it is removed in P1-19 together with `CreationsLogRunner`.)
+Acceptance criteria:
+- [x] `SaleDto` record component names match the JSON keys letter for letter: `id` (String, opaque Base64 id; on `Sale` it is `id`, not `identifier`), `createdAt` (`OffsetDateTime`, keeps the `+01:00` offset), `creation` (nullable), `income` (`MoneyDto`, net, D11), `totalTaxed` (`MoneyDto`, gross)
+- [x] `creation` is a small nested record with only `identifier` (not `CreationDto`: it would get `viewsCount` 0 and a null name) (`SaleCreationDto`)
+- [x] The query in `CultsClient` is the `MySales` query from `docs/cults-queries.graphql`: no `buyer`, no `user` field
+- [x] `fetchMySales()` returns `List<SaleDto>` (first page is enough; paging comes in P1-07)
+- [x] On start, the log shows "Found N sales" with N ≥ 27 (baseline), and N matches the Cults dashboard (27 = 27, Foxeek checked)
+- [x] On start, the log shows the total net income in euros with 2 decimals (e.g. "Total net income: 52.33 EUR"); ≥ 52.33 EUR (baseline) and matches the Cults dashboard (52.33 EUR)
+- [x] The total is summed in cents (whole numbers) and turned into a `BigDecimal` once for the log line (e.g. `BigDecimal.valueOf(cents, 2)`). No `double`/`float` anywhere, and the `Money.value` (Float) field is not used (`long` sum + `BigDecimal.valueOf(total, 2)`; 0 `double`/`float` in `src`)
+- [x] All sales have currency EUR (the query default); the code does not add different currencies together (27 of 27 EUR)
+- [x] A sale with `creation = null` does not crash the runner (the runner never reads `creation`; the record field may be null)
+- [x] The log has no buyer names or emails, no key and no `Authorization` header (0 hits)
+- [x] `.\mvnw.cmd test` passes: the context test still uses `@MockitoBean CultsClient`, so it never calls the real API (test log shows "Found 0 sales" and a total of 0.00 EUR)
+- [x] Foxeek explains in chat why `double` is wrong for money, using `0.1 + 0.2` ("0.30000000000000004, because double can't store 0.1 exactly"; also: `BigDecimal.valueOf(5010, 2)` → `50.10`)
+Java practice: `BigDecimal` for money — `double` is binary, so 0.1 has no exact value and `0.1 + 0.2` gives `0.30000000000000004`. Cents as whole numbers or `BigDecimal` are exact. Also: `OffsetDateTime` vs `LocalDateTime`.
+Size: S (≤30 min)
+
+### P1-07 Paging: fetch all pages of creations and sales
+Status: Ready
+Why: Cults returns at most 100 items per request; without paging, sale number 101 would silently go missing.
+Who: Foxeek writes the paging loop in `CultsClient`. Claude adds a DTO for `total` + `results` only if Foxeek needs one.
+Acceptance criteria:
+- [ ] Both queries take `$limit` and `$offset` as GraphQL variables (passed with `.variable(...)`), not hard-coded numbers in the query text
+- [ ] Page size is one constant (e.g. `PAGE_SIZE = 100`; the schema allows 1–100)
+- [ ] `fetchMyCreations()` and `fetchMySales()` keep asking for the next page until they have `total` items
+- [ ] The loop also stops when a page comes back empty (no endless loop if `total` changes during a sync)
+- [ ] Proof: with page size 2 for one run, the log still shows "Found 5 creations" and the same sales count as in P1-06; the log shows several requests (one log line per page). Then the page size goes back to 100
+- [ ] Each page is added to the result list by a small private helper method that gets the list as a parameter
+- [ ] Foxeek tries `list = new ArrayList<>()` inside that helper once, sees that the caller's list does not change, then reverts it. He explains in chat why `add` changes the caller's list but `list = new ...` does not
+- [ ] `.\mvnw.cmd test` passes
+- [ ] If over 30 min: finish sales first (5 creations fit in one page for a long time), and split creations paging into its own task
+Java practice: pass-by-value — Java always passes a copy. For an object, it is a copy of the reference: both point to the same list, so `add` is visible to the caller; a new object assigned to the parameter is not.
+Size: S (≤30 min)
+
+### P1-08 Docker Desktop on the PC
+Status: Ready
+Why: Postgres for development (P1-09) runs in Docker, and later the same `compose.yaml` idea runs on the server.
+Who: Foxeek installs; Claude guides step by step.
+Acceptance criteria:
+- [ ] Virtualization is on (Task Manager → Performance → CPU → "Virtualization: Enabled"; if not, turn on VT-x in the BIOS)
+- [ ] `wsl --status` shows default version 2 (a reboot is normal here)
+- [ ] Docker Desktop installed with the WSL2 backend, and it starts
+- [ ] `docker version` shows both Client and Server
+- [ ] `docker run --rm hello-world` prints "Hello from Docker!"
+- [ ] `docker compose version` works
+- [ ] Time box: at 30 min, stop, write in PROGRESS which steps are done, and the team-lead splits the rest into a new task
+- [ ] Fallback: if Docker cannot run on the PC, Status → Blocked, and the team-lead changes P1-09 to run Postgres on the home server (Docker is already there) and connect from the PC over Tailscale
+Java practice: none (setup). New words: *image* = a packed program with everything it needs; *container* = a running image; *WSL2* = a real Linux kernel inside Windows that Docker uses.
+Size: S (≤30 min)
+
+### P1-09 Postgres for development
+Status: Ready
+Why: the next tasks (P1-10 … P1-13) store creations and sales, so we need a database.
+Who: Claude writes `compose.yaml`, the Maven dependencies, the datasource config and `.env.example` (allowed by CLAUDE.md). Foxeek runs it and answers the check question.
+Acceptance criteria:
+- [ ] `compose.yaml` has only one service, `postgres`: official image with a pinned major version, data in a named volume, port bound to `127.0.0.1` only (not open to the network)
+- [ ] AVX rule checked for the image (it also runs on the server in P1-20); result written in the PROGRESS entry
+- [ ] DB name, user and password come from `.env`; `.env.example` lists the new variable names with empty values. No password in any committed file
+- [ ] `pom.xml` gets `spring-boot-starter-data-jpa` and the PostgreSQL JDBC driver (runtime scope)
+- [ ] `application.yml` gets `spring.datasource.url`, `username`, `password` from `.env`. No tables yet (entities come in P1-10)
+- [ ] `docker compose up -d` starts Postgres; `docker compose ps` shows it healthy or running
+- [ ] `.\mvnw.cmd spring-boot:run` starts with no errors; the log shows the connection pool started (`HikariPool-1 - Start completed`)
+- [ ] `.\mvnw.cmd test` passes. With JPA, the context test needs a database: Claude picks the simplest way for now, and writes it with its trade-off as D14 in `docs/DECISIONS.md` (it matters again in P1-20, where the Docker build may run the tests)
+- [ ] Foxeek runs the app with `--debug`, finds `DataSourceAutoConfiguration` under "Positive matches", and explains in chat why Spring made a `DataSource` bean (the object that gives database connections) when nobody wrote one
+Java practice: Spring Boot auto-configuration — a class on the classpath (the driver, JPA) + `spring.datasource.*` properties → Spring creates the `DataSource` bean by itself (`@ConditionalOnClass`).
+Size: S (≤30 min)
+
 ### Next (not Ready yet, in this order)
 
 A task moves to Ready only when there are fewer than 5 Ready tasks. Each one gets full acceptance criteria then.
 
-1. **P1-06 Fetch my sales and log them** — Claude: `SaleDto`. Foxeek: `fetchMySales()`. Practice: `BigDecimal` for money (why not `double`).
-2. **P1-07 Paging: fetch all pages of creations and sales** — Foxeek. Practice: pass-by-value (a method gets a copy of the list reference: `add` works, `list = new ArrayList<>()` does not).
-3. **P1-08 Docker Desktop on the PC** — Foxeek installs, Claude helps. Setup. If WSL2 takes over 30 min, stop and split. Fallback: use a dev database on the server over Tailscale.
-4. **P1-09 Postgres for development** — Claude: `compose.yaml` with only `postgres` (official image, fine without AVX) + JPA and driver dependencies + datasource config. Practice: Spring Boot auto-configuration (driver on the classpath → `DataSource` bean).
-5. **P1-10 Entities `Creation` and `Sale` + repositories** — Foxeek: entities (Claude gives a TODO skeleton if needed). Claude: repository interfaces. Practice: why a JPA entity needs a no-args constructor and is not a record.
-6. **P1-11 Sync creations into the DB (insert new, update existing by Cults id)** — Foxeek: `SyncService`. Practice: `Optional` (`findByCultsId`, `orElse` vs `orElseGet`).
-7. **P1-12 Sync sales without duplicates (skip known Cults sale ids)** — Foxeek. Practice: `Set` vs `List` for `contains`; `equals` and `hashCode`.
-8. **P1-13 Mockito test for `SyncService` (new, updated, duplicate)** — Foxeek. Practice: Mockito `when`, `verify`, `ArgumentCaptor`.
-9. **P1-14 Stats: conversion % per model + JUnit tests (views = 0 → 0 %, rounding)** — Foxeek. Practice: JUnit 5 basics and edge cases.
-10. **P1-15 Stats: revenue per month for a list of sales + tests** — Foxeek. Practice: streams `groupingBy` by `YearMonth`; a stream can be used only once.
-11. **P1-16 Stats: top models first (by revenue, then sales) + test** — Foxeek. Practice: `Comparator.comparing(...).reversed().thenComparing(...)`.
-12. **P1-17 REST endpoint `GET /api/stats` + `@WebMvcTest`** — Claude: response DTO. Foxeek: controller + test. Practice: layers controller → service → repository; `@MockitoBean`.
-13. **P1-18 Dashboard page (one table, readable on a phone)** — Claude: Thymeleaf HTML/CSS. Foxeek: the `@Controller` method. Practice: `@Controller` + `Model` vs `@RestController`.
-14. **P1-19 Daily sync with `@Scheduled` (once at start + daily at 06:00); remove the P1-05 runner** — Foxeek. Practice: `@EnableScheduling`, cron, time zone.
-15. **P1-20 Dockerfile + `compose.yaml` with app + Postgres, small memory (e.g. `-Xmx256m`)** — Claude. Check the AVX rule for every image (`eclipse-temurin:21-jre`, `postgres`). No Java practice (Docker).
-16. **P1-21 Deploy on the home server** — Foxeek runs, Claude guides: first rename or delete the old `~/print-pipeline` folder (same name as the new clone), then `git clone`, copy `.env`, `docker compose up -d`, open from the phone over Tailscale. No Java practice (ops).
-17. **P1-22 Check the numbers against the Cults dashboard (3 models, 2 months: views, sales, revenue); fix differences (time zone, gross vs net)** — Foxeek + team-lead. This is the Phase 1 "Done when" check (like a PQ in pharma validation).
+1. **P1-10 Entities `Creation` and `Sale` + repositories** — Foxeek: entities (Claude gives a TODO skeleton if needed). Claude: repository interfaces. Practice: why a JPA entity needs a no-args constructor and is not a record.
+2. **P1-11 Sync creations into the DB (insert new, update existing by Cults id)** — Foxeek: `SyncService`. Practice: `Optional` (`findByCultsId`, `orElse` vs `orElseGet`).
+3. **P1-12 Sync sales without duplicates (skip known Cults sale ids)** — Foxeek. Practice: `Set` vs `List` for `contains`; `equals` and `hashCode`.
+4. **P1-13 Mockito test for `SyncService` (new, updated, duplicate)** — Foxeek. Practice: Mockito `when`, `verify`, `ArgumentCaptor`.
+5. **P1-14 Stats: conversion % per model + JUnit tests (views = 0 → 0 %, rounding)** — Foxeek. Practice: JUnit 5 basics and edge cases.
+6. **P1-15 Stats: revenue per month for a list of sales + tests** — Foxeek. Practice: streams `groupingBy` by `YearMonth`; a stream can be used only once.
+7. **P1-16 Stats: top models first (by revenue, then sales) + test** — Foxeek. Practice: `Comparator.comparing(...).reversed().thenComparing(...)`.
+8. **P1-17 REST endpoint `GET /api/stats` + `@WebMvcTest`** — Claude: response DTO. Foxeek: controller + test. Practice: layers controller → service → repository; `@MockitoBean`.
+9. **P1-18 Dashboard page (one table, readable on a phone)** — Claude: Thymeleaf HTML/CSS. Foxeek: the `@Controller` method. Practice: `@Controller` + `Model` vs `@RestController`.
+10. **P1-19 Daily sync with `@Scheduled` (once at start + daily at 06:00); remove the P1-05 runner** — Foxeek. Practice: `@EnableScheduling`, cron, time zone.
+11. **P1-20 Dockerfile + `compose.yaml` with app + Postgres, small memory (e.g. `-Xmx256m`)** — Claude. Check the AVX rule for every image (`eclipse-temurin:21-jre`, `postgres`). No Java practice (Docker).
+12. **P1-21 Deploy on the home server** — Foxeek runs, Claude guides: first rename or delete the old `~/print-pipeline` folder (same name as the new clone), then `git clone`, copy `.env`, `docker compose up -d`, open from the phone over Tailscale. No Java practice (ops).
+13. **P1-22 Check the numbers against the Cults dashboard (3 models, 2 months: views, sales, revenue); fix differences (time zone, gross vs net)** — Foxeek + team-lead. This is the Phase 1 "Done when" check (like a PQ in pharma validation).
 
 ## Parking lot (ideas, not now)
 

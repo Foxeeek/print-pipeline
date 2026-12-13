@@ -2,6 +2,25 @@
 
 Newest entry first.
 
+## 2026-12-13 (late) — My 27 sales and 52.33 € net income in the log
+
+- Task: P1-06 Fetch my sales and log them — Done
+- What works now:
+  - On start, the app logs "Found 27 sales" and "Total net income 52.33 EUR". 27 = Cults dashboard (Foxeek checked); 52.33 = P1-02 baseline.
+  - Foxeek wrote: `dto/SaleDto` (`id`, `createdAt` as `OffsetDateTime`, `creation`, `income`, `totalTaxed`), `dto/SaleCreationDto` (only `identifier`), `CultsClient.fetchMySales()` (`retrieveSync("myself.salesBatch.results")`), and the temporary `SalesLogRunner` (removed in P1-19).
+  - Money: cents summed in a `long`, turned into `BigDecimal.valueOf(total, 2)` once for the log. 0 `double`/`float` in `src`. All 27 sales are EUR.
+  - `mvnw test` passes (mock: "Found 0 sales", "0.00 EUR"). 0 key hits and 0 `Authorization` hits in the run log.
+  - The team-lead moved P1-06 … P1-09 to Ready with full acceptance criteria.
+- Java learned:
+  - `double` is binary: 0.1 has no exact value, `0.1 + 0.2` = `0.30000000000000004`. For money: whole cents or `BigDecimal`. `BigDecimal` keeps its scale: `valueOf(5010, 2)` → `50.10` (a `double` shows `50.1`).
+  - `BigDecimal.valueOf(x / 100)` does not help: the division already happened in `double`.
+  - Record **type** vs **component name**: Jackson matches only the component name to the JSON key (`SaleCreationDto creation`). The type name is for Java only. A wrong name gives `null`, not an error (same trap as `viewCount` in P1-05).
+  - `OffsetDateTime` for a time with a zone offset; `LocalDate` cannot parse `...T14:03:00+01:00`.
+  - A `CommandLineRunner` runs only if it is a bean (`@Component`). Class names are UpperCamelCase.
+  - Copy-paste check: the `retrieveSync` path must match the query (`salesBatch`, not `creationsBatch`).
+- English to remember: —
+- Next: P1-07 Paging: fetch all pages of creations and sales.
+
 ## 2026-12-13 (evening) — First real data in Java: my 5 creations in the log
 
 - Task: P1-05 First real data: log my creations from the API — Done

@@ -30,6 +30,5 @@ public class CreationsLogRunner implements CommandLineRunner {
             log.info("- {}", creationDto.name());
         }
 
-
     }
 }
