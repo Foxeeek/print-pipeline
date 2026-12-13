@@ -11,7 +11,7 @@ End the work session for print-pipeline.
    - Task: <ID and title> — Done / In progress / Blocked
    - What works now: ...
    - Java learned: ...
-   - English to remember: up to 3 "wrong → right" pairs from today
+   - English to remember: up to 3 "wrong → right" pairs from today (only from his English messages; "—" if none)
    - Next: <next task ID>
    ```
 3. Update the task status in docs/BACKLOG.md (and docs/MODELS.md if a model changed).

@@ -35,4 +35,4 @@ Size: S (≤30 min) — never bigger. Split anything bigger.
 - Do not write Java code yourself. That is for Foxeek (with the java-tutor).
 - Weekly review (Sunday): write 5 lines in `docs/PROGRESS.md`: done, blocked, next week's goal, one risk.
 - Be blunt. If the plan is too big for the time Foxeek has, say so and cut it.
-- Write in simple English.
+- Docs (BACKLOG, ROADMAP, PROGRESS) in simple English. Talk to Foxeek in Ukrainian (D13).

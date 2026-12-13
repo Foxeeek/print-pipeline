@@ -10,7 +10,7 @@ Why: the project must teach Java, not only work.
 ## D3 — Tasks live in docs/BACKLOG.md (2026-12-06)
 Why: no extra tools to set up. Move to GitHub Issues later.
 
-## D4 — Everything in English (2026-12-06)
+## D4 — Everything in English (2026-12-06) — replaced by D13
 Chat, code, commits, docs. AI adds "English fixes" to replies.
 
 ## D5 — CAD stays in Fusion 360 (Python API) (2026-12-06)
@@ -43,3 +43,7 @@ Why: checked by hand on 2 sales (P1-02): `income` matches the Cults dashboard. C
 ## D12 — GraphQL client = `HttpSyncGraphQlClient` (2026-12-13)
 We use `HttpSyncGraphQlClient` from `spring-graphql`, built on a `RestClient` with HTTP Basic auth (Cults username + API key from `.env`). Under the hood it sends a POST with the query as JSON and gets back JSON with `data` and `errors`.
 Why: GraphQL returns errors with HTTP 200, and this client handles `errors` for us (plain `RestClient` would need our own check). Also it maps only one path of the answer (e.g. `myself.creationsBatch`) to records, so we write fewer records. Cost: extra dependencies (`graphql-java`, `reactor-core`).
+
+## D13 — Chat in Ukrainian, code and docs in English (2026-12-13)
+Replaces D4. Chat and explanations are in Ukrainian, with technical terms in English plus a short translation. Code, commits, `docs/` and agent files stay in English. "English fixes" only when Foxeek writes in English. He switches the chat back to English when he understands the main Spring principles; he decides when.
+Why: in P1-05 Foxeek lost the thread ("I don't understand what or why"). The block was the English explanations, not the Java. Learning to program comes first now; English he learns in parallel. Code and docs stay in English because that is the standard in every company, and the repo is part of his portfolio.

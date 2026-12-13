@@ -13,4 +13,4 @@ Start a work session for print-pipeline.
 3. If the task is Java: ask Foxeek one warm-up question about a weak spot related to the task (as the java-tutor would), and wait for his answer.
 4. If there is no Ready task, use the team-lead agent to create the next tasks first.
 
-Use simple English. End with "English fixes" if his last message had mistakes.
+Reply in Ukrainian with English terms (D13). End with "English fixes" only if his last message was in English and had mistakes.

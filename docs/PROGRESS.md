@@ -2,6 +2,30 @@
 
 Newest entry first.
 
+## 2026-12-13 (evening) — First real data in Java: my 5 creations in the log
+
+- Task: P1-05 First real data: log my creations from the API — Done
+- What works now:
+  - On start, the app calls Cults and logs "Found 5 creations" + the 5 names. 5 = Cults dashboard (Foxeek checked).
+  - Foxeek wrote: `dto/CreationDto` + `dto/MoneyDto` (records), `client/CultsClient.fetchMyCreations()` (`document` → `retrieveSync("myself.creationsBatch.results")` → `toEntityList(CreationDto.class)`), and the temporary `CreationsLogRunner` (removed in P1-19).
+  - Claude wrote: `client/CultsProperties` (`@ConfigurationProperties("cults")`, `toString()` hides the key) and `client/CultsClientConfig` (the `HttpSyncGraphQlClient` bean with Basic auth).
+  - The context test uses `@MockitoBean CultsClient`, so `mvnw test` never calls the real API ("Found 0 creations" in the test log).
+  - Key check: 0 key hits and 0 `Authorization` hits in the run log and in `src`.
+  - D13: chat in Ukrainian with English terms; code, commits and docs stay in English. CLAUDE.md, java-tutor, team-lead, `/start`, `/wrap` updated.
+- Java learned:
+  - Record component name = JSON key, letter for letter. A wrong name (`viewCount`) gives no error, only an empty value (0). Nullable GraphQL field → reference type.
+  - Packages group classes by role, not by size (`dto`, `client`, later `entity`). DTO ≠ entity.
+  - `@Component` + constructor injection; `CommandLineRunner` runs once after start; SLF4J `{}` placeholders.
+  - `retrieve` = reactive (`Mono`), `retrieveSync` = blocking; `toEntity` = one object, `toEntityList` = list.
+  - Type erasure: the type in `< >` is erased after compilation, so `List<CreationDto>.class` does not exist → pass `CreationDto.class`.
+  - Mock = fake object with the same methods; returns empty defaults. `@MockitoBean` swaps a real bean for a mock in a Spring test.
+  - Check the import package: the IDE offered `@ClientEndpoint` (WebSocket) and `Mono.when` (Reactor) by mistake.
+- English to remember:
+  - "I stack on step 4" → "I'm stuck on step 4"
+  - "in witch package create this class?" → "in which package should I create this class?"
+  - "done, check again please" → "Done. Please check again."
+- Next: P1-06 Fetch my sales and log them. Ready is empty now: the team-lead moves P1-06 … P1-09 to Ready at the next `/start`.
+
 ## 2026-12-13 — GraphQL client chosen, Spring Boot app starts
 
 - Task: P1-03 Choose the GraphQL client (D12) — Done; P1-04 Spring Boot skeleton that starts — Done

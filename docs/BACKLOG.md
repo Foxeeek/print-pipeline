@@ -98,15 +98,15 @@ Java practice: Spring Boot basics — what `@SpringBootApplication` does and how
 Size: S (≤30 min)
 
 ### P1-05 First real data: log my creations from the API
-Status: Ready
+Status: Done (2026-12-13)
 Why: the first real result — the app talks to Cults and sees Foxeek's models.
-Who: Claude writes the `CreationDto` record(s) from the P1-02 query and the client bean (URL + Basic auth from config). Foxeek writes `CultsClient.fetchMyCreations()` and a temporary `CommandLineRunner` that logs the result.
+Who: Claude writes the `CreationDto` record(s) from the P1-02 query and the client bean (URL + Basic auth from config). Foxeek writes `CultsClient.fetchMyCreations()` and a temporary `CommandLineRunner` that logs the result. (In the end Foxeek also wrote `CreationDto` and `MoneyDto` himself.)
 Acceptance criteria:
-- [ ] `fetchMyCreations()` returns `List<CreationDto>` (first page is enough; paging comes in P1-07)
-- [ ] On start, the log shows "Found N creations" and the names. N matches the Cults dashboard
-- [ ] The log has no key and no `Authorization` header (Claude checks with a search that prints only the number of hits)
-- [ ] Foxeek explains why `List<CreationDto>.class` does not compile, and what the code uses instead
-- [ ] `.\mvnw.cmd test` passes
+- [x] `fetchMyCreations()` returns `List<CreationDto>` (first page is enough; paging comes in P1-07)
+- [x] On start, the log shows "Found N creations" and the names. N matches the Cults dashboard (5 = 5, Foxeek checked)
+- [x] The log has no key and no `Authorization` header (0 hits for both, also 0 key hits in `src`)
+- [x] Foxeek explains why `List<CreationDto>.class` does not compile, and what the code uses instead ("after compilation the type is erased"; Claude corrected "value" → "type")
+- [x] `.\mvnw.cmd test` passes (the context test mocks `CultsClient` with `@MockitoBean`, so tests never call the real API)
 Java practice: type erasure — generic types are gone at runtime, so the client needs a type hint (`toEntityList(CreationDto.class)` or `ParameterizedTypeReference<List<CreationDto>>`).
 Size: S (≤30 min)
 

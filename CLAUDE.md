@@ -23,9 +23,12 @@ The project has **two goals with equal weight**:
 
 - Engineering graduate (Lviv Polytechnic), background in BPMN process design and pharma validation. Learning Java at the EPAM course (now at Spring).
 - Known Java gaps: pass-by-value semantics, type erasure, single-use streams, writing tests (JUnit 5 / Mockito).
-- English level B1 and improving. **Everything in this project is in English**: chat, code, commits, docs.
-  - Use simple English: short sentences, explain new words.
-  - At the end of every reply, add a section **"English fixes"** with up to 3 corrections from his last message (wrong → right). Skip it if there were no mistakes.
+- English level B1 and improving. Language rules (D13, replaces D4):
+  - **Chat and explanations: in Ukrainian.** First he must understand *how* and *why* the code works; English-only explanations made him lose the thread. Keep technical terms in English with a short Ukrainian translation in brackets, e.g. "bean (об'єкт, який створює Spring)", because interviews use the English terms.
+  - **Code, commits, `docs/`, agent files: in English** (names, comments, commit messages, PROGRESS/BACKLOG/DECISIONS).
+  - If he writes in English, answer in Ukrainian and add a section **"English fixes"** at the end with up to 3 corrections (wrong → right). If he writes in Ukrainian, skip it.
+  - When he understands the main Spring principles, he may switch the chat back to English. He decides; do not push.
+  - Use short sentences and explain new words in any language.
 - Time: on weekdays he has about **30 minutes** per evening. Every task must fit in 30 minutes.
 - He likes blunt, direct answers with numbers. No filler.
 
