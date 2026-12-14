@@ -223,13 +223,13 @@ Size: S (≤30 min)
 ### P1-12 Entity `Sale` + repository
 Status: Ready
 Why: the second table; sales are the money the dashboard shows.
-Who: Claude writes `repository/SaleRepository` and D17 in `docs/DECISIONS.md`. Foxeek writes `entity/Sale`.
+Who: Foxeek writes `entity/Sale` and `repository/SaleRepository` (he wants the Spring practice, like in P1-10). Claude writes D17 in `docs/DECISIONS.md`.
 Acceptance criteria:
 - [ ] `Sale` is a class (not a record) in package `entity`, with `@Entity`, like `Creation`
 - [ ] Fields: `id` (`Long`, generated), `cultsSaleId` (`String`, unique and not null: the Cults `Sale.id`), `createdAt` (`Instant`), `cultsCreationId` (`String`, nullable: a sale may have no creation), `incomeCents` (`int`, net, D11), `totalTaxedCents` (`int`, gross), `currency` (`String`)
 - [ ] A `protected` no-args constructor, one public constructor with all fields except `id`, getters, no setters (a sale never changes after it happens)
 - [ ] No `double`/`float`, no import from `dto`
-- [ ] `SaleRepository extends JpaRepository<Sale, Long>` with `@Query("select s.cultsSaleId from Sale s") List<String> findAllCultsSaleIds()` (Claude; used in P1-13)
+- [ ] `SaleRepository extends JpaRepository<Sale, Long>` with `@Query("select s.cultsSaleId from Sale s") List<String> findAllCultsSaleIds()` (Foxeek; Claude gives the `@Query` hint: a JPQL query uses entity and field names, not table and column names; used in P1-13)
 - [ ] D17 in `docs/DECISIONS.md` (Claude, 2–4 lines): `createdAt` is an `Instant`, and the link to the creation is the String `cultsCreationId`, not a `@ManyToOne`. Why: see the note below
 - [ ] Proof: `\d sale` in psql shows `created_at` as `timestamp(6) with time zone`, a unique constraint on `cults_sale_id`, and `cults_creation_id` without "not null"
 - [ ] The app starts with no errors; `.\mvnw.cmd test` passes
