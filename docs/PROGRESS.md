@@ -2,6 +2,22 @@
 
 Newest entry first.
 
+## 2026-12-14 — Paging: all pages of creations and sales
+
+- Task: P1-07 Paging: fetch all pages of creations and sales — Done
+- What works now:
+  - `fetchMyCreations()` and `fetchMySales()` read every page: `$limit`/`$offset` as GraphQL variables, `PAGE_SIZE = 100` (one constant), `do-while` with `offset += PAGE_SIZE`, stop at `total` or on an empty page. One log line per page.
+  - Proof with page size 5 and 1: 5 creations, 27 sales, 52.33 EUR (same as P1-06). Back at 100: 1 request each, same numbers. `mvnw test` passes; 0 key and 0 `Authorization` hits in the run log.
+  - Foxeek wrote all of it (no page DTO: `executeSync()` + `response.field("...total")` and `response.field("...results")`).
+- Java learned:
+  - Pass-by-value: a method gets a copy of the reference. `add` changes the shared list; `list = new ...` changes only the local copy (warm-up: `[A]`).
+  - `offset++` with page size 2 gave 53 sales / 101.95 EUR: overlapping pages, no error. The step must equal the page size → `offset += PAGE_SIZE`, not a magic number `2`.
+  - GraphQL variables: declare in the first line (`query MySales($limit: Int, $offset: Int)`), use in the field (`salesBatch(limit: $limit, ...)`). Mixing the two gives an error.
+  - `do-while` runs the body once before the check; a variable used in `while (...)` must be declared before `do`.
+  - Constants: `private static final int PAGE_SIZE` at class level, UPPER_CASE.
+- English to remember: —
+- Next: P1-08 Docker Desktop on the PC.
+
 ## 2026-12-13 (late) — My 27 sales and 52.33 € net income in the log
 
 - Task: P1-06 Fetch my sales and log them — Done

@@ -131,19 +131,19 @@ Java practice: `BigDecimal` for money — `double` is binary, so 0.1 has no exac
 Size: S (≤30 min)
 
 ### P1-07 Paging: fetch all pages of creations and sales
-Status: Ready
+Status: Done (2026-12-14)
 Why: Cults returns at most 100 items per request; without paging, sale number 101 would silently go missing.
-Who: Foxeek writes the paging loop in `CultsClient`. Claude adds a DTO for `total` + `results` only if Foxeek needs one.
+Who: Foxeek writes the paging loop in `CultsClient`. Claude adds a DTO for `total` + `results` only if Foxeek needs one. (No DTO needed: Foxeek used `executeSync()` and read `total` and `results` with `response.field(...)`.)
 Acceptance criteria:
-- [ ] Both queries take `$limit` and `$offset` as GraphQL variables (passed with `.variable(...)`), not hard-coded numbers in the query text
-- [ ] Page size is one constant (e.g. `PAGE_SIZE = 100`; the schema allows 1–100)
-- [ ] `fetchMyCreations()` and `fetchMySales()` keep asking for the next page until they have `total` items
-- [ ] The loop also stops when a page comes back empty (no endless loop if `total` changes during a sync)
-- [ ] Proof: with page size 2 for one run, the log still shows "Found 5 creations" and the same sales count as in P1-06; the log shows several requests (one log line per page). Then the page size goes back to 100
-- [ ] Each page is added to the result list by a small private helper method that gets the list as a parameter
-- [ ] Foxeek tries `list = new ArrayList<>()` inside that helper once, sees that the caller's list does not change, then reverts it. He explains in chat why `add` changes the caller's list but `list = new ...` does not
-- [ ] `.\mvnw.cmd test` passes
-- [ ] If over 30 min: finish sales first (5 creations fit in one page for a long time), and split creations paging into its own task
+- [x] Both queries take `$limit` and `$offset` as GraphQL variables (passed with `.variable(...)`), not hard-coded numbers in the query text (`query MySales($limit: Int, $offset: Int)`, same for `MyCreations`)
+- [x] Page size is one constant (e.g. `PAGE_SIZE = 100`; the schema allows 1–100)
+- [x] `fetchMyCreations()` and `fetchMySales()` keep asking for the next page until they have `total` items (`do-while`, `offset += PAGE_SIZE`, `while (offset < total)`)
+- [x] The loop also stops when a page comes back empty (no endless loop if `total` changes during a sync)
+- [x] Proof: with page size 2 for one run, the log still shows "Found 5 creations" and the same sales count as in P1-06; the log shows several requests (one log line per page). Then the page size goes back to 100 (runs with page size 5 and 1: 5 creations, 27 sales, 52.33 EUR; back to 100: 1 request each, same numbers. A run with `offset++` and page size 2 showed 53 sales / 101.95 EUR: the duplicate bug this check is for)
+- [x] Each page is added to the result list by a small private helper method that gets the list as a parameter (`addSalePage`, `addCreationPage`)
+- [x] Foxeek tries `list = new ArrayList<>()` inside that helper once, sees that the caller's list does not change, then reverts it. He explains in chat why `add` changes the caller's list but `list = new ...` does not (closed by the warm-up instead: he predicted `[A]` for `add("A"); list = new ArrayList<>(); add("B")` — "the method gets a copy of the reference". The hands-on try was skipped)
+- [x] `.\mvnw.cmd test` passes
+- [x] If over 30 min: finish sales first (5 creations fit in one page for a long time), and split creations paging into its own task (not needed: both done, over 2 evenings)
 Java practice: pass-by-value — Java always passes a copy. For an object, it is a copy of the reference: both point to the same list, so `add` is visible to the caller; a new object assigned to the parameter is not.
 Size: S (≤30 min)
 
