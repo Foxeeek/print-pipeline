@@ -13,7 +13,7 @@ Why: no extra tools to set up. Move to GitHub Issues later.
 ## D4 — Everything in English (2026-12-06) — replaced by D13
 Chat, code, commits, docs. AI adds "English fixes" to replies.
 
-## D5 — CAD stays in Fusion 360 (Python API) (2026-12-06)
+## D5 — CAD stays in Fusion 360 (Python API) (2026-12-06) — replaced by D15
 Java only starts scripts and collects files.
 Why: Fusion's API is Python; no reason to fight it.
 
@@ -52,3 +52,14 @@ Why: in P1-05 Foxeek lost the thread ("I don't understand what or why"). The blo
 The Spring context test runs with `@ActiveProfiles("test")`; `src/test/resources/application-test.yml` points the datasource to H2 in memory (`MODE=PostgreSQL`, test scope only). The app itself uses Postgres 18 from `compose.yaml`.
 Why: the simplest way to keep `mvnw test` working without Docker or a password — on the PC, and later in the Docker build (P1-20).
 Trade-off: H2 is not Postgres. It is fine for the context test and simple JPA mappings. When a repository test needs real Postgres behaviour (Postgres-only SQL, types, time zones), switch those tests to Testcontainers (a real Postgres in Docker per test run) and decide how P1-20 runs them.
+
+## D15 — CAD in Sculta instead of Fusion 360 (2026-12-14)
+Replaces D5. New models are written as `Sculta-Pipe` scripts in `cad/<model-slug>/model.sculta` and built with the `sculta` CLI (or its MCP server in a Claude Code session): https://github.com/wrong-nebula/sculta. Java still makes no geometry; in Phase 8 it only runs `sculta` and collects the files.
+Why: Foxeek's choice. Sculta is a small headless engine made for AI agents: one text script per model (easy to review and keep in git), parameters are plain variables, exports STL, 3MF and STEP, has a lint and a 4-view preview render. It runs on Windows and Linux with ~6–14 MB RAM, so Phase 8 may run on the home server without the PC.
+Trade-offs and checks:
+- Very new (repo created 2026-12-02, v0.4.x): the language may change. Pin the version we use and write it in each model's README.
+- It is a mesh (polyhedral) kernel, not Fusion's B-rep with a feature history. Round holes are polygons: use more segments (`segs=64`) for fit-critical holes and pins, and test fits with a print (joint tester).
+- GPL-3.0: fine for us. We use the tool and sell its output files; we do not ship Sculta inside our product.
+- AVX rule: test the Linux binary on the home server before Phase 8 depends on it.
+- Install it yourself from the official releases; agents do not run remote install scripts.
+- No models existed in Fusion yet (`cad/` was empty), so nothing to migrate.

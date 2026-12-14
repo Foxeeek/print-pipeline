@@ -13,7 +13,7 @@ A Java / Spring Boot web app that automates Foxeek's 3D-model business: model fi
 5. **Marketing Content** — AI captions and scripts, short videos from photos and renders with FFmpeg.
 6. **Social** — Instagram DMs (AI drafts, Foxeek approves, reply within 24 h) and posting; TikTok upload as draft only.
 7. **Cults Listing Generator** — titles, tags and descriptions (EN + DE).
-8. **CAD Orchestration** — start parametric Fusion 360 scripts and collect STL files.
+8. **CAD Orchestration** — run parametric Sculta scripts and collect STL/3MF/STEP files (D15).
 
 The project has **two goals with equal weight**:
 - a working product that earns money;
@@ -46,11 +46,11 @@ The project has **two goals with equal weight**:
 - GraphQL client for the Cults3D API (choose with the java-tutor in Phase 1)
 - JUnit 5 + Mockito
 - Docker Compose
-- CAD: Fusion 360 on the Windows PC. Its API is Python. **Java does not make geometry**; it only starts scripts and collects files.
+- CAD: [Sculta](https://github.com/wrong-nebula/sculta) (D15), a small headless 3D modeling engine with a CLI and an MCP server. Models are `Sculta-Pipe` scripts in `cad/`. **Java does not make geometry**; it only starts the `sculta` CLI and collects files.
 
 ## Where things run
 
-- **Windows PC = where we work.** Claude Code (desktop app) runs here for everything: code, docs, and CAD with Fusion 360. Foxeek's PC: Intel i3-10100F.
+- **Windows PC = where we work.** Claude Code (desktop app) runs here for everything: code, docs, and CAD with Sculta. Foxeek's PC: Intel i3-10100F.
 - **Home server = where the app runs.** Dell OptiPlex 755, **Debian 13, Java 21 installed**, 8 GB RAM, reached over Tailscale. It runs the app and PostgreSQL (Docker Compose) and gets new code from GitHub. Foxeek opens the app from his phone over Tailscale.
   - Its CPU is an old Core 2 with **no AVX**. Do not add software that needs AVX (check before adding any Docker image or native library). Java 21 and PostgreSQL are fine. Keep memory use small.
   - Claude Code on the server works **only as v2.0.0** (installed with npm) and **only with `--model claude-sonnet-5-5`**. Newer versions crash with "Illegal instruction". **Never run `claude update` on the server.**
@@ -83,7 +83,7 @@ The project has **two goals with equal weight**:
 |---|---|
 | `team-lead` | planning, "what's next", a task or phase is done, weekly review |
 | `java-tutor` | Foxeek is stuck, needs an explanation, or wants a code review |
-| `cad-engineer` | designing or changing a 3D model, Fusion scripts |
+| `cad-engineer` | designing or changing a 3D model, Sculta scripts |
 | `listing-writer` | writing a Cults3D listing for a model |
 
 ## Session routine

@@ -88,6 +88,7 @@ Not planned for now: Allegro (see D10).
 
 ## Phase 8 — CAD Orchestration
 
-- A small worker on the PC asks the server for CAD jobs when the PC is on, runs the Fusion script with the model's parameters, and uploads the STL/STEP files back.
+- The app runs the model's Sculta script with the model's parameters (`sculta eval --strict --unit mm ...`) and stores the STL/3MF/STEP files with the model (D15).
+- Where it runs: on the home server if the `sculta` Linux binary works on its old CPU (AVX check, see D15); otherwise a small worker on the PC asks the server for CAD jobs when the PC is on.
 
 **Done when:** approving a model in the catalog leads to all its variants being generated without manual steps.
