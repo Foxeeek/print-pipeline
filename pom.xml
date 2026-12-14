@@ -40,6 +40,26 @@
             <artifactId>spring-graphql</artifactId>
         </dependency>
 
+        <!-- JPA: Hibernate + Spring Data repositories + the HikariCP connection pool. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- PostgreSQL JDBC driver. "runtime" = our code never uses its classes directly, only at run time. -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- In-memory database for tests only, so "mvnw test" needs no running Postgres (D14). -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <scope>test</scope>
+        </dependency>
+
         <!-- Tests: JUnit 5, Mockito, AssertJ, Spring test support. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

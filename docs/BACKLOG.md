@@ -148,35 +148,35 @@ Java practice: pass-by-value — Java always passes a copy. For an object, it is
 Size: S (≤30 min)
 
 ### P1-08 Docker Desktop on the PC
-Status: Ready
+Status: Done (2026-12-14)
 Why: Postgres for development (P1-09) runs in Docker, and later the same `compose.yaml` idea runs on the server.
-Who: Foxeek installs; Claude guides step by step.
+Who: Foxeek installs; Claude guides step by step. (Docker Desktop was already installed; Foxeek only started it.)
 Acceptance criteria:
-- [ ] Virtualization is on (Task Manager → Performance → CPU → "Virtualization: Enabled"; if not, turn on VT-x in the BIOS)
-- [ ] `wsl --status` shows default version 2 (a reboot is normal here)
-- [ ] Docker Desktop installed with the WSL2 backend, and it starts
-- [ ] `docker version` shows both Client and Server
-- [ ] `docker run --rm hello-world` prints "Hello from Docker!"
-- [ ] `docker compose version` works
-- [ ] Time box: at 30 min, stop, write in PROGRESS which steps are done, and the team-lead splits the rest into a new task
-- [ ] Fallback: if Docker cannot run on the PC, Status → Blocked, and the team-lead changes P1-09 to run Postgres on the home server (Docker is already there) and connect from the PC over Tailscale
+- [x] Virtualization is on (Task Manager → Performance → CPU → "Virtualization: Enabled"; if not, turn on VT-x in the BIOS) (hypervisor present: WSL2 runs)
+- [x] `wsl --status` shows default version 2 (a reboot is normal here)
+- [x] Docker Desktop installed with the WSL2 backend, and it starts
+- [x] `docker version` shows both Client and Server (29.3.0 / 29.3.0, linux/amd64)
+- [x] `docker run --rm hello-world` prints "Hello from Docker!"
+- [x] `docker compose version` works (v5.1.0)
+- [x] Time box: at 30 min, stop, write in PROGRESS which steps are done, and the team-lead splits the rest into a new task (not needed: about 5 min)
+- [x] Fallback: if Docker cannot run on the PC, Status → Blocked, and the team-lead changes P1-09 to run Postgres on the home server (Docker is already there) and connect from the PC over Tailscale (not needed)
 Java practice: none (setup). New words: *image* = a packed program with everything it needs; *container* = a running image; *WSL2* = a real Linux kernel inside Windows that Docker uses.
 Size: S (≤30 min)
 
 ### P1-09 Postgres for development
-Status: Ready
+Status: Done (2026-12-14)
 Why: the next tasks (P1-10 … P1-13) store creations and sales, so we need a database.
 Who: Claude writes `compose.yaml`, the Maven dependencies, the datasource config and `.env.example` (allowed by CLAUDE.md). Foxeek runs it and answers the check question.
 Acceptance criteria:
-- [ ] `compose.yaml` has only one service, `postgres`: official image with a pinned major version, data in a named volume, port bound to `127.0.0.1` only (not open to the network)
-- [ ] AVX rule checked for the image (it also runs on the server in P1-20); result written in the PROGRESS entry
-- [ ] DB name, user and password come from `.env`; `.env.example` lists the new variable names with empty values. No password in any committed file
-- [ ] `pom.xml` gets `spring-boot-starter-data-jpa` and the PostgreSQL JDBC driver (runtime scope)
-- [ ] `application.yml` gets `spring.datasource.url`, `username`, `password` from `.env`. No tables yet (entities come in P1-10)
-- [ ] `docker compose up -d` starts Postgres; `docker compose ps` shows it healthy or running
-- [ ] `.\mvnw.cmd spring-boot:run` starts with no errors; the log shows the connection pool started (`HikariPool-1 - Start completed`)
-- [ ] `.\mvnw.cmd test` passes. With JPA, the context test needs a database: Claude picks the simplest way for now, and writes it with its trade-off as D14 in `docs/DECISIONS.md` (it matters again in P1-20, where the Docker build may run the tests)
-- [ ] Foxeek runs the app with `--debug`, finds `DataSourceAutoConfiguration` under "Positive matches", and explains in chat why Spring made a `DataSource` bean (the object that gives database connections) when nobody wrote one
+- [x] `compose.yaml` has only one service, `postgres`: official image with a pinned major version, data in a named volume, port bound to `127.0.0.1` only (not open to the network) (`postgres:18` = 18.7, volume `pgdata` at `/var/lib/postgresql` (the 18+ layout), healthcheck with `pg_isready`)
+- [x] AVX rule checked for the image (it also runs on the server in P1-20); result written in the PROGRESS entry
+- [x] DB name, user and password come from `.env`; `.env.example` lists the new variable names with empty values. No password in any committed file (random password written straight into `.env`, never shown)
+- [x] `pom.xml` gets `spring-boot-starter-data-jpa` and the PostgreSQL JDBC driver (runtime scope)
+- [x] `application.yml` gets `spring.datasource.url`, `username`, `password` from `.env`. No tables yet (entities come in P1-10) (host and port default to `localhost:5432`, `DB_HOST` can change them for P1-20; `spring.jpa.open-in-view: false`)
+- [x] `docker compose up -d` starts Postgres; `docker compose ps` shows it healthy or running (Foxeek: `Up (healthy)`)
+- [x] `.\mvnw.cmd spring-boot:run` starts with no errors; the log shows the connection pool started (`HikariPool-1 - Start completed`) (`Database version: 18.7`; still 5 creations / 27 sales; 0 password and 0 key hits in the log)
+- [x] `.\mvnw.cmd test` passes. With JPA, the context test needs a database: Claude picks the simplest way for now, and writes it with its trade-off as D14 in `docs/DECISIONS.md` (it matters again in P1-20, where the Docker build may run the tests) (D14: H2 in memory via `@ActiveProfiles("test")`; passes with Postgres stopped)
+- [x] Foxeek runs the app with `--debug`, finds `DataSourceAutoConfiguration` under "Positive matches", and explains in chat why Spring made a `DataSource` bean (the object that gives database connections) when nobody wrote one ("the driver is on the classpath and there are datasource properties")
 Java practice: Spring Boot auto-configuration — a class on the classpath (the driver, JPA) + `spring.datasource.*` properties → Spring creates the `DataSource` bean by itself (`@ConditionalOnClass`).
 Size: S (≤30 min)
 

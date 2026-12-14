@@ -1,0 +1,7 @@
+# Used by tests with @ActiveProfiles("test"). Replaces the Postgres settings with an in-memory H2 database (D14).
+# H2 lives only while the test runs, so tests need no Docker and no password.
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""

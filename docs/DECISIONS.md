@@ -47,3 +47,8 @@ Why: GraphQL returns errors with HTTP 200, and this client handles `errors` for 
 ## D13 — Chat in Ukrainian, code and docs in English (2026-12-13)
 Replaces D4. Chat and explanations are in Ukrainian, with technical terms in English plus a short translation. Code, commits, `docs/` and agent files stay in English. "English fixes" only when Foxeek writes in English. He switches the chat back to English when he understands the main Spring principles; he decides when.
 Why: in P1-05 Foxeek lost the thread ("I don't understand what or why"). The block was the English explanations, not the Java. Learning to program comes first now; English he learns in parallel. Code and docs stay in English because that is the standard in every company, and the repo is part of his portfolio.
+
+## D14 — Tests use H2 in memory, the app uses Postgres (2026-12-14)
+The Spring context test runs with `@ActiveProfiles("test")`; `src/test/resources/application-test.yml` points the datasource to H2 in memory (`MODE=PostgreSQL`, test scope only). The app itself uses Postgres 18 from `compose.yaml`.
+Why: the simplest way to keep `mvnw test` working without Docker or a password — on the PC, and later in the Docker build (P1-20).
+Trade-off: H2 is not Postgres. It is fine for the context test and simple JPA mappings. When a repository test needs real Postgres behaviour (Postgres-only SQL, types, time zones), switch those tests to Testcontainers (a real Postgres in Docker per test run) and decide how P1-20 runs them.

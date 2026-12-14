@@ -2,6 +2,23 @@
 
 Newest entry first.
 
+## 2026-12-14 (evening) — Docker runs on the PC, Postgres 18 for development
+
+- Task: P1-08 Docker Desktop on the PC — Done; P1-09 Postgres for development — Done
+- What works now:
+  - Docker Desktop was already installed: WSL2 is the default, Docker 29.3.0 (Client + Server), Compose v5.1.0, `hello-world` works.
+  - `compose.yaml`: one service `postgres:18` (18.7), named volume `pgdata`, port `127.0.0.1:5432` only, healthcheck. `docker compose up -d` → `Up (healthy)`.
+  - AVX check for `postgres:18`: official Debian 13 amd64 build, compiled for the baseline x86-64 CPU (no AVX needed); PostgreSQL checks the CPU at run time before it uses AVX-512 code paths. Final proof on the server in P1-21.
+  - DB name, user and a random password in `.env` (never shown); names in `.env.example`.
+  - `pom.xml`: `starter-data-jpa`, `postgresql` (runtime), `h2` (test). `application.yml`: `spring.datasource.*` from `.env`, `open-in-view: false`.
+  - App start: `HikariPool-1 - Start completed`, `Database version: 18.7`, still 5 creations / 27 sales. 0 password and 0 key hits in the log.
+  - D14: the context test uses H2 in memory (`@ActiveProfiles("test")`), so `mvnw test` needs no Docker.
+- Java learned:
+  - Auto-configuration: `@ConditionalOnClass` (the library is on the classpath) + `@ConditionalOnMissingBean` (I did not define the bean myself) → Spring creates the `DataSource`; `spring.datasource.*` configures it. `--debug` prints the Condition Evaluation Report.
+  - Docker words: image = packed program; container = a running image; volume = data that survives `docker compose down`.
+- English to remember: —
+- Next: P1-10 Entities `Creation` and `Sale` + repositories. Ready is empty now: the team-lead moves the next tasks to Ready at the next `/start`.
+
 ## 2026-12-14 — Paging: all pages of creations and sales
 
 - Task: P1-07 Paging: fetch all pages of creations and sales — Done
