@@ -1,4 +1,4 @@
-package com.foxeek.printpipeline;
+package com.foxeek.printpipeline.logging;
 
 import com.foxeek.printpipeline.client.CultsClient;
 import com.foxeek.printpipeline.dto.CreationDto;

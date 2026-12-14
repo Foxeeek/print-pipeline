@@ -6,13 +6,15 @@ spring:
     # "optional:" = no error if the file is missing (e.g. in Docker, where real env vars are used).
     import: optional:file:.env[.properties]
   datasource:
-    # Dev: Postgres from compose.yaml on this PC. DB_HOST changes later for the app container (P1-20).
+    # Dev: Postgres from compose.yaml on this PC. DB_HOST changes later for the app container (P1-22).
     url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${POSTGRES_DB}
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
   jpa:
     # Do not keep a DB session open while a web page renders (Spring warns about this default).
     open-in-view: false
+    hibernate:
+      ddl-auto: update
 
 server:
   port: 8080

@@ -2,6 +2,24 @@
 
 Newest entry first.
 
+## 2026-12-14 (night) — First table: `creation` in Postgres; CAD moves to Sculta (D15)
+
+- Task: P1-10 Entity `Creation` + repository; Hibernate creates the table (D16) — Done
+- What works now:
+  - Foxeek wrote `entity/Creation` (`@Entity`, `Long id` with `IDENTITY`, `cultsId` unique + not null, `name`, `slug`, `viewsCount`, `priceCents`, `currency`; `protected` no-args constructor, one public constructor without `id`, getters only), `repository/CreationRepository` (`JpaRepository<Creation, Long>` + `findByCultsId`), and `spring.jpa.hibernate.ddl-auto: update`. Claude wrote D16.
+  - `\d creation` in Postgres: 7 columns (`cults_id`, `views_count`, `price_cents` … snake_case from camelCase) and a UNIQUE CONSTRAINT on `cults_id`. `mvnw test` passes on H2. App: 5 creations / 27 sales.
+  - Foxeek moved the temporary runners into package `logging`. A stale `SalesLogRunner.class` in `target/` then gave `ConflictingBeanDefinitionException` → fixed with `mvnw clean`.
+  - The team-lead split the old P1-10 … P1-13 into one entity per task; Ready = P1-11 … P1-14. Phase 1 now has 24 tasks.
+  - D15 (earlier today): CAD in Sculta instead of Fusion 360; CLAUDE.md, ROADMAP and the cad-engineer agent updated.
+- Java learned:
+  - A JPA entity is a class: Hibernate first calls the no-args constructor, then fills the fields from the row; record fields are final.
+  - Do not make entity fields `final`: a `final` field must be set in every constructor. To protect `cultsId`, simply give it no setter.
+  - `Long` (wrapper) vs `long`: `null` id = "not saved yet". The database makes the id (`IDENTITY`), so the constructor does not take it.
+  - YAML nesting is indentation: `hibernate:` at the wrong level became `spring.hibernate…`, which Spring ignores without an error.
+  - A Spring Data repository is only an interface; Spring generates the query from the method name (`findByCultsId`). It saves and finds objects, it does not fill their fields; the DTO → entity mapping goes into the sync service (P1-11).
+- English to remember: —
+- Next: P1-11 Sync creations into the database (insert new, update existing).
+
 ## 2026-12-14 (evening) — Docker runs on the PC, Postgres 18 for development
 
 - Task: P1-08 Docker Desktop on the PC — Done; P1-09 Postgres for development — Done

@@ -36,9 +36,9 @@ Size: S
 
 ## Phase 1 — Sales Tracker
 
-Plan: 22 tasks (P1-01 … P1-22). At 5 evenings a week that is about 5 weeks. With the holidays, plan for the **end of January 2027**. Claude-only tasks (P1-01, P1-04, P1-20) are fast. Foxeek's tasks will often take longer: if a task goes over 30 min, stop, write down what is done, and split it.
-Order: API first (see real data early) → database → stats logic with tests → web page → daily sync → server.
-Who writes what (D2): Claude = build files, config, Docker, DTOs, skeletons with TODOs. Foxeek = domain classes, services, business rules, and their tests.
+Plan: 24 tasks (P1-01 … P1-24). On 2026-12-14 the old P1-10 was split in two (one entity per task) and a Flyway task was added (D16). 15 tasks are left after P1-09. Foxeek's tasks have taken 1–2 evenings each (P1-06, P1-07), so plan 4–6 weeks: the **end of January 2027** holds only if the holidays stop the work for no more than a week. Claude-only tasks (P1-01, P1-04, P1-22) are fast. If a task goes over 30 min, stop, write down what is done, and split it.
+Order: API first (see real data early) → database (one table, then fill it, then the next) → stats logic with tests → web page → daily sync → server.
+Who writes what (D2): Claude = build files, config, Docker, DTOs, repository interfaces, skeletons with TODOs. Foxeek = domain classes (entities), services, business rules, and their tests.
 
 ### P1-01 Save the Cults GraphQL schema
 Status: Done (2026-12-08)
@@ -113,7 +113,7 @@ Size: S (≤30 min)
 ### P1-06 Fetch my sales and log them
 Status: Done (2026-12-13)
 Why: sales are the money; after this task the app sees every sale and the real net income.
-Who: Claude writes `dto/SaleDto` and the small nested record(s) it needs, from the `MySales` query in `docs/cults-queries.graphql`. (Like in P1-05, Foxeek may write the DTOs himself; Claude then reviews them.) Foxeek writes `CultsClient.fetchMySales()` and extends the temporary `CreationsLogRunner` to log the sales. (In the end Foxeek wrote `SaleDto`, `SaleCreationDto`, `fetchMySales()` and a separate temporary `SalesLogRunner`; it is removed in P1-19 together with `CreationsLogRunner`.)
+Who: Claude writes `dto/SaleDto` and the small nested record(s) it needs, from the `MySales` query in `docs/cults-queries.graphql`. (Like in P1-05, Foxeek may write the DTOs himself; Claude then reviews them.) Foxeek writes `CultsClient.fetchMySales()` and extends the temporary `CreationsLogRunner` to log the sales. (In the end Foxeek wrote `SaleDto`, `SaleCreationDto`, `fetchMySales()` and a separate temporary `SalesLogRunner`; it is removed in P1-20 together with `CreationsLogRunner`.)
 Acceptance criteria:
 - [x] `SaleDto` record component names match the JSON keys letter for letter: `id` (String, opaque Base64 id; on `Sale` it is `id`, not `identifier`), `createdAt` (`OffsetDateTime`, keeps the `+01:00` offset), `creation` (nullable), `income` (`MoneyDto`, net, D11), `totalTaxed` (`MoneyDto`, gross)
 - [x] `creation` is a small nested record with only `identifier` (not `CreationDto`: it would get `viewsCount` 0 and a null name) (`SaleCreationDto`)
@@ -165,44 +165,137 @@ Size: S (≤30 min)
 
 ### P1-09 Postgres for development
 Status: Done (2026-12-14)
-Why: the next tasks (P1-10 … P1-13) store creations and sales, so we need a database.
+Why: the next tasks (P1-10 … P1-14) store creations and sales, so we need a database.
 Who: Claude writes `compose.yaml`, the Maven dependencies, the datasource config and `.env.example` (allowed by CLAUDE.md). Foxeek runs it and answers the check question.
 Acceptance criteria:
 - [x] `compose.yaml` has only one service, `postgres`: official image with a pinned major version, data in a named volume, port bound to `127.0.0.1` only (not open to the network) (`postgres:18` = 18.7, volume `pgdata` at `/var/lib/postgresql` (the 18+ layout), healthcheck with `pg_isready`)
-- [x] AVX rule checked for the image (it also runs on the server in P1-20); result written in the PROGRESS entry
+- [x] AVX rule checked for the image (it also runs on the server in P1-22/P1-23); result written in the PROGRESS entry
 - [x] DB name, user and password come from `.env`; `.env.example` lists the new variable names with empty values. No password in any committed file (random password written straight into `.env`, never shown)
 - [x] `pom.xml` gets `spring-boot-starter-data-jpa` and the PostgreSQL JDBC driver (runtime scope)
-- [x] `application.yml` gets `spring.datasource.url`, `username`, `password` from `.env`. No tables yet (entities come in P1-10) (host and port default to `localhost:5432`, `DB_HOST` can change them for P1-20; `spring.jpa.open-in-view: false`)
+- [x] `application.yml` gets `spring.datasource.url`, `username`, `password` from `.env`. No tables yet (entities come in P1-10) (host and port default to `localhost:5432`, `DB_HOST` can change them for P1-22; `spring.jpa.open-in-view: false`)
 - [x] `docker compose up -d` starts Postgres; `docker compose ps` shows it healthy or running (Foxeek: `Up (healthy)`)
 - [x] `.\mvnw.cmd spring-boot:run` starts with no errors; the log shows the connection pool started (`HikariPool-1 - Start completed`) (`Database version: 18.7`; still 5 creations / 27 sales; 0 password and 0 key hits in the log)
-- [x] `.\mvnw.cmd test` passes. With JPA, the context test needs a database: Claude picks the simplest way for now, and writes it with its trade-off as D14 in `docs/DECISIONS.md` (it matters again in P1-20, where the Docker build may run the tests) (D14: H2 in memory via `@ActiveProfiles("test")`; passes with Postgres stopped)
+- [x] `.\mvnw.cmd test` passes. With JPA, the context test needs a database: Claude picks the simplest way for now, and writes it with its trade-off as D14 in `docs/DECISIONS.md` (it matters again in P1-22, where the Docker build may run the tests) (D14: H2 in memory via `@ActiveProfiles("test")`; passes with Postgres stopped)
 - [x] Foxeek runs the app with `--debug`, finds `DataSourceAutoConfiguration` under "Positive matches", and explains in chat why Spring made a `DataSource` bean (the object that gives database connections) when nobody wrote one ("the driver is on the classpath and there are datasource properties")
 Java practice: Spring Boot auto-configuration — a class on the classpath (the driver, JPA) + `spring.datasource.*` properties → Spring creates the `DataSource` bean by itself (`@ConditionalOnClass`).
+Size: S (≤30 min)
+
+### P1-10 Entity `Creation` + repository; Hibernate creates the table (D16)
+Status: Done (2026-12-14)
+Why: the first step of "store them in PostgreSQL": a table for Foxeek's models, which the sync in P1-11 fills.
+Who: Claude sets `spring.jpa.hibernate.ddl-auto: update` in `application.yml`, writes D16 in `docs/DECISIONS.md`, and writes `repository/CreationRepository`. Foxeek writes `entity/Creation` (Claude gives a skeleton with TODOs only if he asks). (In the end Foxeek also wrote `ddl-auto` and `CreationRepository` himself, for practice; Claude wrote D16.)
+Acceptance criteria:
+- [x] D16 in `docs/DECISIONS.md`: tables come from the entities with `ddl-auto: update` for now; Flyway migrations come in P1-21, before the first deploy. Trade-off: `update` adds new tables and columns, but never drops or changes a column and keeps no history of changes, so it is not safe for the server's real data. The H2 test database (D14) gets its tables the same way
+- [x] `Creation` is a class (not a record) in package `entity`, with `@Entity`
+- [x] Fields: `id` (`Long`, `@Id` + `@GeneratedValue(strategy = GenerationType.IDENTITY)`, our own database key), `cultsId` (`String`, unique and not null: the Cults `identifier`, opaque, D11), `name`, `slug`, `viewsCount` (`int`), `priceCents` (`int`, whole cents, D11), `currency` (`String`, e.g. `EUR`)
+- [x] A `protected` no-args constructor (for Hibernate), one public constructor with all fields except `id`, and getters. No setter for `id`
+- [x] No `double`/`float`. No import from the `dto` package: the entity does not know about DTOs (the mapping goes into the sync service in P1-11)
+- [x] `CreationRepository extends JpaRepository<Creation, Long>` with `Optional<Creation> findByCultsId(String cultsId)` (Foxeek wrote it)
+- [x] With Postgres up, `.\mvnw.cmd spring-boot:run` starts with no errors (still 5 creations / 27 sales in the log; needed one `mvnw clean` first: a stale `SalesLogRunner.class` from before the move to `logging` gave `ConflictingBeanDefinitionException`)
+- [x] Proof: `docker compose exec postgres psql -U <POSTGRES_USER> -d <POSTGRES_DB> -c "\d creation"` (names from `.env`; they are not secret, the password is) shows the columns `id`, `cults_id`, `name`, `slug`, `views_count`, `price_cents`, `currency` and a unique constraint on `cults_id` (all 7 columns, `cults_id` not null + UNIQUE CONSTRAINT)
+- [x] `.\mvnw.cmd test` passes (H2 creates the same table from the entity)
+- [x] Foxeek explains in chat (1) why JPA needs a no-args constructor (e.g. "Hibernate first creates an empty object, then fills its fields from the row") and (2) why an entity is not a record (e.g. "record fields are final and a record has no no-args constructor; an entity must change later, like `viewsCount` in P1-11") (warm-up: "record fields are final and it has no no-args constructor")
+Java practice: JPA entity basics — `@Entity`, `@Id`, `@Column(unique = true, nullable = false)`, why a no-args constructor; entity (a row in a table) ≠ DTO (the shape of the API answer).
+Size: S (≤30 min)
+
+### P1-11 Sync creations into the database (insert new, update existing)
+Status: Ready
+Why: the first real data in the database; after this task the app keeps Foxeek's models and their current views.
+Who: Foxeek writes `service/SyncService.syncCreations()` and changes the temporary `CreationsLogRunner` to call it. Claude reviews; no new Claude code.
+Acceptance criteria:
+- [ ] `SyncService` is a `@Service` and gets `CultsClient` and `CreationRepository` by constructor injection
+- [ ] `syncCreations()` gets all creations with `fetchMyCreations()`, and for each one calls `findByCultsId(dto.identifier())`: found → update it; not found → new `Creation`. Both are saved with `creationRepository.save(...)`
+- [ ] The update goes through one method on the entity (e.g. `updateFrom(name, slug, viewsCount, priceCents, currency)`), not a setter for every field
+- [ ] The DTO → entity mapping lives in the service; the entity still has no import from `dto`
+- [ ] No `Optional.get()` and no `isPresent()` + `get()` pair: use `orElseGet`, `map` or `ifPresentOrElse`
+- [ ] A free model (`price` is null; the schema allows it) does not crash the sync: store `0` cents and `EUR` (the query asks for EUR)
+- [ ] One log line per sync: "Creations synced: N new, M updated"
+- [ ] Proof run 1 (empty table): "5 new, 0 updated"; `select count(*) from creation` = 5
+- [ ] Proof run 2: "0 new, 5 updated"; the count is still 5 (no duplicates)
+- [ ] Proof of update: in psql set `views_count = 0` for one row, run the app again, and the row has its real views back
+- [ ] `CreationsLogRunner` calls `syncService.syncCreations()` (temporary; removed in P1-20)
+- [ ] `.\mvnw.cmd test` passes (the mocked `CultsClient` returns an empty list → "0 new, 0 updated")
+- [ ] Foxeek explains in chat the difference between `orElse(new Creation(...))` and `orElseGet(() -> new Creation(...))` (e.g. "`orElse` always builds the object, even when the Optional has a value; `orElseGet` builds it only when the Optional is empty")
+- [ ] If over 30 min: stop after run 1 (insert only works), and the update path becomes its own task
+Java practice: `Optional` — a box that may be empty; `orElse` (value is always computed) vs `orElseGet` (lazy, only when empty); why `get()` without a check is a hidden `NullPointerException`.
+Size: S (≤30 min)
+
+### P1-12 Entity `Sale` + repository
+Status: Ready
+Why: the second table; sales are the money the dashboard shows.
+Who: Claude writes `repository/SaleRepository` and D17 in `docs/DECISIONS.md`. Foxeek writes `entity/Sale`.
+Acceptance criteria:
+- [ ] `Sale` is a class (not a record) in package `entity`, with `@Entity`, like `Creation`
+- [ ] Fields: `id` (`Long`, generated), `cultsSaleId` (`String`, unique and not null: the Cults `Sale.id`), `createdAt` (`Instant`), `cultsCreationId` (`String`, nullable: a sale may have no creation), `incomeCents` (`int`, net, D11), `totalTaxedCents` (`int`, gross), `currency` (`String`)
+- [ ] A `protected` no-args constructor, one public constructor with all fields except `id`, getters, no setters (a sale never changes after it happens)
+- [ ] No `double`/`float`, no import from `dto`
+- [ ] `SaleRepository extends JpaRepository<Sale, Long>` with `@Query("select s.cultsSaleId from Sale s") List<String> findAllCultsSaleIds()` (Claude; used in P1-13)
+- [ ] D17 in `docs/DECISIONS.md` (Claude, 2–4 lines): `createdAt` is an `Instant`, and the link to the creation is the String `cultsCreationId`, not a `@ManyToOne`. Why: see the note below
+- [ ] Proof: `\d sale` in psql shows `created_at` as `timestamp(6) with time zone`, a unique constraint on `cults_sale_id`, and `cults_creation_id` without "not null"
+- [ ] The app starts with no errors; `.\mvnw.cmd test` passes
+- [ ] Foxeek explains in chat why `Instant` and not `OffsetDateTime` here (e.g. "Postgres stores the moment in UTC and forgets the `+01:00` offset, so an `OffsetDateTime` comes back with another offset. `Instant` is just the moment; we pick the time zone once, when we group by month in P1-16")
+Note (team-lead choices, for D17): `Instant` because Postgres `timestamptz` keeps the moment, not the offset; `Instant` says exactly that, and the code that needs a calendar month must choose the zone on purpose. String `cultsCreationId` because it is the simplest for a 30-min task: no relation mapping, no lazy loading, no rule that creations must be saved first, and a sale with `creation = null` or for a deleted model still saves. Stats can join by id in Java. A `@ManyToOne` is in the Parking lot.
+Java practice: time types — `Instant` (a moment on the UTC time line) vs `OffsetDateTime` (moment + offset) vs `LocalDateTime` (no zone at all: not a moment).
+Size: S (≤30 min)
+
+### P1-13 Sync sales without duplicates (skip known Cults sale ids)
+Status: Ready
+Why: the sync runs every day (P1-20); each sale must be in the table exactly once, or the revenue is wrong.
+Who: Foxeek writes `SyncService.syncSales()` and changes the temporary `SalesLogRunner` to call it.
+Acceptance criteria:
+- [ ] `syncSales()` gets all sales with `fetchMySales()`
+- [ ] The known ids are loaded once with `findAllCultsSaleIds()` into a `Set<String>` (`HashSet`). No database query per sale inside the loop (no `existsBy...` in the loop)
+- [ ] For each sale: id in the set → skip; not in the set → map it to a new `Sale`, save it, and add its id to the set (so the same sale twice in one fetch is saved once; hint: `Set.add` returns `false` when the value is already there)
+- [ ] Mapping: `createdAt` → `dto.createdAt().toInstant()`; `creation = null` → `cultsCreationId = null` (no crash); `income.cents` → `incomeCents`; `totalTaxed.cents` → `totalTaxedCents`; `currency` from `income`
+- [ ] Known sales are never updated (a sale does not change)
+- [ ] One log line per sync: "Sales synced: N new, M skipped"
+- [ ] Proof run 1 (empty table): "27 new, 0 skipped"; `select count(*) from sale` = 27; `select sum(income_cents) from sale` = 5233 (= 52.33 EUR, P1-06)
+- [ ] Proof run 2: "0 new, 27 skipped"; the count is still 27
+- [ ] `SalesLogRunner` calls `syncService.syncSales()` (temporary; removed in P1-20)
+- [ ] `.\mvnw.cmd test` passes
+- [ ] Foxeek explains in chat (1) why a `Set` and not a `List` for `contains` (e.g. "`HashSet` jumps to the right bucket by `hashCode`; a `List` checks every element") and (2) why this works with `String` but would not work with a `Set<Sale>` (e.g. "`String` overrides `equals` and `hashCode` by content; `Sale` has neither, so two objects for the same sale count as different")
+Java practice: `Set` vs `List` for `contains`; the `equals`/`hashCode` contract (equal objects must have the same hash code).
+Size: S (≤30 min)
+
+### P1-14 Mockito test for `SyncService` (new, updated, duplicate)
+Status: Ready
+Why: the sync logic decides what lands in the database; a fast unit test catches a duplicate or a lost update before the dashboard shows wrong numbers.
+Who: Foxeek writes `src/test/java/.../service/SyncServiceTest`. Claude reviews.
+Acceptance criteria:
+- [ ] No Spring context: `@ExtendWith(MockitoExtension.class)`, `@Mock` for `CultsClient`, `CreationRepository` and `SaleRepository`, and `@InjectMocks SyncService` (or `new SyncService(...)` in the test)
+- [ ] Test 1 "new creation is saved": the client returns 1 creation, `findByCultsId` returns `Optional.empty()`. An `ArgumentCaptor<Creation>` catches the object passed to `save`; the test checks `cultsId`, `name`, `viewsCount` and `priceCents`
+- [ ] Test 2 "existing creation is updated, not duplicated": `findByCultsId` returns an existing `Creation` with old views. After the sync, `save` was called exactly once (`verify(..., times(1))`) with the same object (`assertSame`), and it has the new `viewsCount`
+- [ ] Test 3 "known sale is skipped": `findAllCultsSaleIds` returns the sale's id, the client returns that sale, and `verify(saleRepository, never()).save(any())`
+- [ ] Each test has given / when / then parts (comments are fine) and a name that says the behaviour
+- [ ] Each test fails when the code is wrong: Foxeek removes the "skip known id" check once, sees test 3 go red, and puts it back
+- [ ] `.\mvnw.cmd test` passes; the new tests need no network and no database
+- [ ] Foxeek explains in chat what `when`, `verify` and `ArgumentCaptor` do (e.g. "`when` tells the mock what to return; `verify` checks that a call happened; `ArgumentCaptor` catches the object the service passed, so I can check its fields")
+- [ ] If Mockito reports `UnnecessaryStubbingException`: a `when(...)` is not used by that test; remove it (strict stubs)
+- [ ] If over 30 min: keep tests 1 and 2, and test 3 becomes its own task
+Java practice: Mockito — `when(...).thenReturn(...)`, `verify(...)`, `never()`, `ArgumentCaptor`; a unit test with mocks vs the Spring context test.
 Size: S (≤30 min)
 
 ### Next (not Ready yet, in this order)
 
 A task moves to Ready only when there are fewer than 5 Ready tasks. Each one gets full acceptance criteria then.
 
-1. **P1-10 Entities `Creation` and `Sale` + repositories** — Foxeek: entities (Claude gives a TODO skeleton if needed). Claude: repository interfaces. Practice: why a JPA entity needs a no-args constructor and is not a record.
-2. **P1-11 Sync creations into the DB (insert new, update existing by Cults id)** — Foxeek: `SyncService`. Practice: `Optional` (`findByCultsId`, `orElse` vs `orElseGet`).
-3. **P1-12 Sync sales without duplicates (skip known Cults sale ids)** — Foxeek. Practice: `Set` vs `List` for `contains`; `equals` and `hashCode`.
-4. **P1-13 Mockito test for `SyncService` (new, updated, duplicate)** — Foxeek. Practice: Mockito `when`, `verify`, `ArgumentCaptor`.
-5. **P1-14 Stats: conversion % per model + JUnit tests (views = 0 → 0 %, rounding)** — Foxeek. Practice: JUnit 5 basics and edge cases.
-6. **P1-15 Stats: revenue per month for a list of sales + tests** — Foxeek. Practice: streams `groupingBy` by `YearMonth`; a stream can be used only once.
-7. **P1-16 Stats: top models first (by revenue, then sales) + test** — Foxeek. Practice: `Comparator.comparing(...).reversed().thenComparing(...)`.
-8. **P1-17 REST endpoint `GET /api/stats` + `@WebMvcTest`** — Claude: response DTO. Foxeek: controller + test. Practice: layers controller → service → repository; `@MockitoBean`.
-9. **P1-18 Dashboard page (one table, readable on a phone)** — Claude: Thymeleaf HTML/CSS. Foxeek: the `@Controller` method. Practice: `@Controller` + `Model` vs `@RestController`.
-10. **P1-19 Daily sync with `@Scheduled` (once at start + daily at 06:00); remove the P1-05 runner** — Foxeek. Practice: `@EnableScheduling`, cron, time zone.
-11. **P1-20 Dockerfile + `compose.yaml` with app + Postgres, small memory (e.g. `-Xmx256m`)** — Claude. Check the AVX rule for every image (`eclipse-temurin:21-jre`, `postgres`). No Java practice (Docker).
-12. **P1-21 Deploy on the home server** — Foxeek runs, Claude guides: first rename or delete the old `~/print-pipeline` folder (same name as the new clone), then `git clone`, copy `.env`, `docker compose up -d`, open from the phone over Tailscale. No Java practice (ops).
-13. **P1-22 Check the numbers against the Cults dashboard (3 models, 2 months: views, sales, revenue); fix differences (time zone, gross vs net)** — Foxeek + team-lead. This is the Phase 1 "Done when" check (like a PQ in pharma validation).
+1. **P1-15 Stats: conversion % per model + JUnit tests (views = 0 → 0 %, rounding)** — Foxeek. Practice: JUnit 5 basics and edge cases.
+2. **P1-16 Stats: revenue per month for a list of sales + tests** — Foxeek. `createdAt` is an `Instant` (D17), so "month" needs a time zone chosen on purpose. Practice: streams `groupingBy` by `YearMonth`; a stream can be used only once.
+3. **P1-17 Stats: top models first (by revenue, then sales) + test** — Foxeek. Practice: `Comparator.comparing(...).reversed().thenComparing(...)`.
+4. **P1-18 REST endpoint `GET /api/stats` + `@WebMvcTest`** — Claude: response DTO. Foxeek: controller + test. Practice: layers controller → service → repository; `@MockitoBean`.
+5. **P1-19 Dashboard page (one table, readable on a phone)** — Claude: Thymeleaf HTML/CSS. Foxeek: the `@Controller` method. Practice: `@Controller` + `Model` vs `@RestController`.
+6. **P1-20 Daily sync with `@Scheduled` (once at start + daily at 06:00); remove the temporary `CreationsLogRunner` and `SalesLogRunner`** — Foxeek. Practice: `@EnableScheduling`, cron, time zone.
+7. **P1-21 Flyway migrations instead of `ddl-auto: update` (D16)** — Claude: Flyway dependency and config; check first that the Flyway version supports Postgres 18 and runs on H2 for the tests. Foxeek: `V1__create_creation_and_sale.sql` from the current tables (`\d creation`, `\d sale` as a guide), then `ddl-auto: validate`. The dev database can simply be dropped and synced again (all data comes from Cults). Practice: SQL `CREATE TABLE`, `UNIQUE`; why schema changes need versions.
+8. **P1-22 Dockerfile + `compose.yaml` with app + Postgres, small memory (e.g. `-Xmx256m`)** — Claude. Check the AVX rule for every image (`eclipse-temurin:21-jre`, `postgres`). No Java practice (Docker).
+9. **P1-23 Deploy on the home server** — Foxeek runs, Claude guides: first rename or delete the old `~/print-pipeline` folder (same name as the new clone), then `git clone`, copy `.env`, `docker compose up -d`, open from the phone over Tailscale. No Java practice (ops).
+10. **P1-24 Check the numbers against the Cults dashboard (3 models, 2 months: views, sales, revenue); fix differences (time zone, gross vs net)** — Foxeek + team-lead. This is the Phase 1 "Done when" check (like a PQ in pharma validation).
 
 ## Parking lot (ideas, not now)
 
 - New home server with an AVX2 CPU (any used Intel 4th gen or newer, e.g. OptiPlex 7020/9020 or a 1L "Micro" PC, roughly 200–400 zł): runs the newest Claude Code and Remote Control, and uses less power. First thing to buy with Cults money.
 - Views per month per model (needs a daily snapshot of views). Phase 1 shows total views only.
 - "Sync now" button on the dashboard. Phase 1 syncs at start and once a day.
+- `@ManyToOne` from `Sale` to `Creation` instead of the String `cultsCreationId` (D17) — only if the stats code really needs it.
 - Move tasks from this file to GitHub Issues.
 - Printables as a second platform.
 - Online payment in the shop (Phase 4 takes orders only, D10).

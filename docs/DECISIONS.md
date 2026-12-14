@@ -50,8 +50,8 @@ Why: in P1-05 Foxeek lost the thread ("I don't understand what or why"). The blo
 
 ## D14 — Tests use H2 in memory, the app uses Postgres (2026-12-14)
 The Spring context test runs with `@ActiveProfiles("test")`; `src/test/resources/application-test.yml` points the datasource to H2 in memory (`MODE=PostgreSQL`, test scope only). The app itself uses Postgres 18 from `compose.yaml`.
-Why: the simplest way to keep `mvnw test` working without Docker or a password — on the PC, and later in the Docker build (P1-20).
-Trade-off: H2 is not Postgres. It is fine for the context test and simple JPA mappings. When a repository test needs real Postgres behaviour (Postgres-only SQL, types, time zones), switch those tests to Testcontainers (a real Postgres in Docker per test run) and decide how P1-20 runs them.
+Why: the simplest way to keep `mvnw test` working without Docker or a password — on the PC, and later in the Docker build (P1-22).
+Trade-off: H2 is not Postgres. It is fine for the context test and simple JPA mappings. When a repository test needs real Postgres behaviour (Postgres-only SQL, types, time zones), switch those tests to Testcontainers (a real Postgres in Docker per test run) and decide how P1-22 runs them.
 
 ## D15 — CAD in Sculta instead of Fusion 360 (2026-12-14)
 Replaces D5. New models are written as `Sculta-Pipe` scripts in `cad/<model-slug>/model.sculta` and built with the `sculta` CLI (or its MCP server in a Claude Code session): https://github.com/wrong-nebula/sculta. Java still makes no geometry; in Phase 8 it only runs `sculta` and collects the files.
@@ -63,3 +63,8 @@ Trade-offs and checks:
 - AVX rule: test the Linux binary on the home server before Phase 8 depends on it.
 - Install it yourself from the official releases; agents do not run remote install scripts.
 - No models existed in Fusion yet (`cad/` was empty), so nothing to migrate.
+
+## D16 — Tables from the entities (`ddl-auto: update`) until Flyway (2026-12-14)
+For now Hibernate creates the tables from the `@Entity` classes: `spring.jpa.hibernate.ddl-auto: update`, on Postgres and on the H2 test database (D14). In P1-21, before the first deploy, Flyway migrations (versioned SQL files) take over and `ddl-auto` becomes `validate`.
+Why: the simplest start. No SQL to write while the entities still change every task, and the dev database can be dropped and synced again at any time (all data comes from Cults).
+Trade-off: `update` only adds tables and columns. It never drops or changes a column (a renamed field leaves the old column behind) and keeps no history of changes, so it is not safe for the real data on the server.
