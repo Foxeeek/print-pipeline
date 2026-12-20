@@ -23,13 +23,21 @@ public class Creation {
     protected Creation() {
     }
 
-    public Creation(String cultsId,String name, String slug, int viewsCount, int priceCents, String currency) {
+    public Creation(String cultsId, CreationDetails details) {
         this.cultsId = cultsId;
-        this.name = name;
-        this.slug = slug;
-        this.viewsCount = viewsCount;
-        this.priceCents = priceCents;
-        this.currency = currency;
+        apply(details);
+    }
+
+    public void updateFrom(CreationDetails details) {
+        apply(details);
+    }
+
+    private void apply(CreationDetails details){
+        this.name = details.name();
+        this.slug = details.slug();
+        this.viewsCount = details.viewsCount();
+        this.priceCents = details.priceCents();
+        this.currency = details.currency();
     }
 
     public String getCultsId() {

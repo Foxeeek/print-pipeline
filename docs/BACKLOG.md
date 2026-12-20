@@ -199,24 +199,24 @@ Java practice: JPA entity basics — `@Entity`, `@Id`, `@Column(unique = true, n
 Size: S (≤30 min)
 
 ### P1-11 Sync creations into the database (insert new, update existing)
-Status: Ready
+Status: Done (2026-12-20)
 Why: the first real data in the database; after this task the app keeps Foxeek's models and their current views.
-Who: Foxeek writes `service/SyncService.syncCreations()` and changes the temporary `CreationsLogRunner` to call it. Claude reviews; no new Claude code.
+Who: Foxeek writes `service/SyncService.syncCreations()` and changes the temporary `CreationsLogRunner` to call it. Claude reviews; no new Claude code. (Foxeek also added `Creation.updateFrom(...)`, a compact constructor in `CreationDto` for a null price, and a `dto/SyncResult(created, updated)` record as the method's return value. After review: the loop body moved to `private boolean syncCreation(dto)`; the log line moved from the runner into `SyncService`; the changeable fields became a parameter object `entity/CreationDetails` (record): the service maps DTO → details once; `new Creation(cultsId, details)` and `updateFrom(details)` both call one private `apply(details)`.)
 Acceptance criteria:
-- [ ] `SyncService` is a `@Service` and gets `CultsClient` and `CreationRepository` by constructor injection
-- [ ] `syncCreations()` gets all creations with `fetchMyCreations()`, and for each one calls `findByCultsId(dto.identifier())`: found → update it; not found → new `Creation`. Both are saved with `creationRepository.save(...)`
-- [ ] The update goes through one method on the entity (e.g. `updateFrom(name, slug, viewsCount, priceCents, currency)`), not a setter for every field
-- [ ] The DTO → entity mapping lives in the service; the entity still has no import from `dto`
-- [ ] No `Optional.get()` and no `isPresent()` + `get()` pair: use `orElseGet`, `map` or `ifPresentOrElse`
-- [ ] A free model (`price` is null; the schema allows it) does not crash the sync: store `0` cents and `EUR` (the query asks for EUR)
-- [ ] One log line per sync: "Creations synced: N new, M updated"
-- [ ] Proof run 1 (empty table): "5 new, 0 updated"; `select count(*) from creation` = 5
-- [ ] Proof run 2: "0 new, 5 updated"; the count is still 5 (no duplicates)
-- [ ] Proof of update: in psql set `views_count = 0` for one row, run the app again, and the row has its real views back
-- [ ] `CreationsLogRunner` calls `syncService.syncCreations()` (temporary; removed in P1-20)
-- [ ] `.\mvnw.cmd test` passes (the mocked `CultsClient` returns an empty list → "0 new, 0 updated")
-- [ ] Foxeek explains in chat the difference between `orElse(new Creation(...))` and `orElseGet(() -> new Creation(...))` (e.g. "`orElse` always builds the object, even when the Optional has a value; `orElseGet` builds it only when the Optional is empty")
-- [ ] If over 30 min: stop after run 1 (insert only works), and the update path becomes its own task
+- [x] `SyncService` is a `@Service` and gets `CultsClient` and `CreationRepository` by constructor injection
+- [x] `syncCreations()` gets all creations with `fetchMyCreations()`, and for each one calls `findByCultsId(dto.identifier())`: found → update it; not found → new `Creation`. Both are saved with `creationRepository.save(...)`
+- [x] The update goes through one method on the entity (e.g. `updateFrom(name, slug, viewsCount, priceCents, currency)`), not a setter for every field (`updateFrom(CreationDetails)`)
+- [x] The DTO → entity mapping lives in the service; the entity still has no import from `dto`
+- [x] No `Optional.get()` and no `isPresent()` + `get()` pair: use `orElseGet`, `map` or `ifPresentOrElse`
+- [x] A free model (`price` is null; the schema allows it) does not crash the sync: store `0` cents and `EUR` (the query asks for EUR) (done once at the API edge: compact constructor in `CreationDto` sets `new MoneyDto(0, "EUR")`)
+- [x] One log line per sync: "Creations synced: N new, M updated" (logged by `SyncService` itself, so it stays when the runner is removed in P1-20; `syncCreations()` still returns `SyncResult` for the P1-14 test)
+- [x] Proof run 1 (empty table): "5 new, 0 updated"; `select count(*) from creation` = 5 (SQL log: 5 × `insert`)
+- [x] Proof run 2: "0 new, 5 updated"; the count is still 5 (no duplicates)
+- [x] Proof of update: in psql set `views_count = 0` for one row, run the app again, and the row has its real views back (id 3: 0 → 3201; before `updateFrom` it stayed 0, because `save` writes the entity's old values)
+- [x] `CreationsLogRunner` calls `syncService.syncCreations()` (temporary; removed in P1-20)
+- [x] `.\mvnw.cmd test` passes (the mocked `CultsClient` returns an empty list → "0 new, 0 updated")
+- [x] Foxeek explains in chat the difference between `orElse(new Creation(...))` and `orElseGet(() -> new Creation(...))` (e.g. "`orElse` always builds the object, even when the Optional has a value; `orElseGet` builds it only when the Optional is empty") (warm-up: `createDefault()` prints once, "orElse always calls it")
+- [x] If over 30 min: stop after run 1 (insert only works), and the update path becomes its own task (not needed: all done in one evening, about 1.5 h)
 Java practice: `Optional` — a box that may be empty; `orElse` (value is always computed) vs `orElseGet` (lazy, only when empty); why `get()` without a check is a hidden `NullPointerException`.
 Size: S (≤30 min)
 

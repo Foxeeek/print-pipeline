@@ -6,4 +6,11 @@ public record CreationDto(
         String slug,
         int viewsCount,
         MoneyDto price)
-{}
+{
+
+    public CreationDto {
+        if (price == null){
+            price = new MoneyDto(0,"EUR");
+        }
+    }
+}

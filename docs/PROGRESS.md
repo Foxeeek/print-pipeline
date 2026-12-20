@@ -2,6 +2,28 @@
 
 Newest entry first.
 
+## 2026-12-20 — Sync creations: my 5 models live in Postgres
+
+- Task: P1-11 Sync creations into the database (insert new, update existing) — Done
+- What works now:
+  - `service/SyncService.syncCreations()`: for each `CreationDto` → private `syncCreation(dto)`: map DTO → `CreationDetails` once → `findByCultsId(...).orElseGet(() -> new Creation(cultsId, details))` → `isNew = getId() == null` (before `save`) → `entity.updateFrom(details)` → `save`. Logs "Creations synced: N new, M updated" itself and returns `dto/SyncResult(created, updated)`. `CreationsLogRunner` only calls it.
+  - `entity/CreationDetails` (record: name, slug, viewsCount, priceCents, currency) is a parameter object. `Creation(cultsId, details)` and `updateFrom(details)` both call one `private apply(details)`, so the field list exists once and the constructor still builds a complete object. It lives in `entity`, not `dto`: the entity still imports nothing from `dto`.
+  - `Creation.updateFrom(details)`: one method for the fields that can change; no setters, `cultsId` and `id` never change.
+  - `CreationDto` compact constructor: `price == null` (free model) → `new MoneyDto(0, "EUR")`, handled once at the API edge.
+  - Proof: empty table → "5 new, 0 updated" (5 × INSERT), rows = 5; run 2 → "0 new, 5 updated", rows = 5; id 3 with `views_count = 0` → back to 3201. `mvnw test` passes ("0 new, 0 updated").
+- Java learned:
+  - `Optional`: `orElse(x)` always computes `x`; `orElseGet(() -> x)` takes a lambda and runs it only when empty. `orElseGet(false)` / `orElseGet(new ...)` do not compile: it needs a `Supplier`.
+  - `save` = INSERT when `id` is `null`, UPDATE when it has an id, and it writes the entity's current fields. Without `updateFrom` the found entity kept its old values.
+  - Encapsulation / "tell, don't ask": the service decides *when* to update, the entity decides *how* and *what* may change. A `private` field can be changed by any method inside its own class.
+  - Service layer: one class per job (client = Cults, repository = DB, service = business rule "DB matches Cults"); reusable from the runner, `@Scheduled` and a button; testable with mocks.
+  - Record compact constructor (`public CreationDto { ... }`) runs during JSON parsing and can fix values before they reach the fields.
+  - `Map<String, Integer>` as a result: a typo in a key ("Created" vs "Creation") gave a silent `null`. A small record (`SyncResult`) turns it into a compile error.
+  - `@Service` without a constructor leaves the fields `null` (no injection).
+  - Log where the action happens (the service), return a value for the caller (tests, UI). Dependencies point down: runner → service → repository, never back (an IDE auto-import of the runner into the service was removed).
+  - Refactoring: extract method (GPT's idea, Foxeek explained it); then 3 ways to remove the duplicated field list (small constructor + `updateFrom` / full constructor calling `updateFrom` / parameter object) — Foxeek chose the parameter object. Invariant = a rule that is always true for an object ("a creation always has a name"); YAGNI; a public method called from a constructor can be overridden by a subclass, a `private` one cannot. Trade-offs a reviewer will ask about: one SELECT per model (N+1, fixed for sales in P1-13), no `@Transactional` (fine, the sync is idempotent).
+- English to remember: —
+- Next: P1-12 Entity `Sale` + repository.
+
 ## 2026-12-14 (night) — First table: `creation` in Postgres; CAD moves to Sculta (D15)
 
 - Task: P1-10 Entity `Creation` + repository; Hibernate creates the table (D16) — Done
