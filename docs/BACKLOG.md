@@ -201,7 +201,7 @@ Size: S (≤30 min)
 ### P1-11 Sync creations into the database (insert new, update existing)
 Status: Done (2026-12-20)
 Why: the first real data in the database; after this task the app keeps Foxeek's models and their current views.
-Who: Foxeek writes `service/SyncService.syncCreations()` and changes the temporary `CreationsLogRunner` to call it. Claude reviews; no new Claude code. (Foxeek also added `Creation.updateFrom(...)`, a compact constructor in `CreationDto` for a null price, and a `dto/SyncResult(created, updated)` record as the method's return value. After review: the loop body moved to `private boolean syncCreation(dto)`; the log line moved from the runner into `SyncService`; the changeable fields became a parameter object `entity/CreationDetails` (record): the service maps DTO → details once; `new Creation(cultsId, details)` and `updateFrom(details)` both call one private `apply(details)`.)
+Who: Foxeek writes `service/SyncService.syncCreations()` and changes the temporary `CreationsLogRunner` to call it. Claude reviews; no new Claude code. (Foxeek also added `Creation.updateFrom(...)`, a compact constructor in `CreationDto` for a null price, and a `dto/SyncResult(created, updated)` record as the method's return value; in P1-13 it became `SyncResult(created, existing)`, so it fits the sales sync too. After review: the loop body moved to `private boolean syncCreation(dto)`; the log line moved from the runner into `SyncService`; the changeable fields became a parameter object `entity/CreationDetails` (record): the service maps DTO → details once; `new Creation(cultsId, details)` and `updateFrom(details)` both call one private `apply(details)`.)
 Acceptance criteria:
 - [x] `SyncService` is a `@Service` and gets `CultsClient` and `CreationRepository` by constructor injection
 - [x] `syncCreations()` gets all creations with `fetchMyCreations()`, and for each one calls `findByCultsId(dto.identifier())`: found → update it; not found → new `Creation`. Both are saved with `creationRepository.save(...)`
@@ -221,39 +221,39 @@ Java practice: `Optional` — a box that may be empty; `orElse` (value is always
 Size: S (≤30 min)
 
 ### P1-12 Entity `Sale` + repository
-Status: Ready
+Status: Done (2026-12-20)
 Why: the second table; sales are the money the dashboard shows.
 Who: Foxeek writes `entity/Sale` and `repository/SaleRepository` (he wants the Spring practice, like in P1-10). Claude writes D17 in `docs/DECISIONS.md`.
 Acceptance criteria:
-- [ ] `Sale` is a class (not a record) in package `entity`, with `@Entity`, like `Creation`
-- [ ] Fields: `id` (`Long`, generated), `cultsSaleId` (`String`, unique and not null: the Cults `Sale.id`), `createdAt` (`Instant`), `cultsCreationId` (`String`, nullable: a sale may have no creation), `incomeCents` (`int`, net, D11), `totalTaxedCents` (`int`, gross), `currency` (`String`)
-- [ ] A `protected` no-args constructor, one public constructor with all fields except `id`, getters, no setters (a sale never changes after it happens)
-- [ ] No `double`/`float`, no import from `dto`
-- [ ] `SaleRepository extends JpaRepository<Sale, Long>` with `@Query("select s.cultsSaleId from Sale s") List<String> findAllCultsSaleIds()` (Foxeek; Claude gives the `@Query` hint: a JPQL query uses entity and field names, not table and column names; used in P1-13)
-- [ ] D17 in `docs/DECISIONS.md` (Claude, 2–4 lines): `createdAt` is an `Instant`, and the link to the creation is the String `cultsCreationId`, not a `@ManyToOne`. Why: see the note below
-- [ ] Proof: `\d sale` in psql shows `created_at` as `timestamp(6) with time zone`, a unique constraint on `cults_sale_id`, and `cults_creation_id` without "not null"
-- [ ] The app starts with no errors; `.\mvnw.cmd test` passes
-- [ ] Foxeek explains in chat why `Instant` and not `OffsetDateTime` here (e.g. "Postgres stores the moment in UTC and forgets the `+01:00` offset, so an `OffsetDateTime` comes back with another offset. `Instant` is just the moment; we pick the time zone once, when we group by month in P1-16")
+- [x] `Sale` is a class (not a record) in package `entity`, with `@Entity`, like `Creation`
+- [x] Fields: `id` (`Long`, generated), `cultsSaleId` (`String`, unique and not null: the Cults `Sale.id`), `createdAt` (`Instant`), `cultsCreationId` (`String`, nullable: a sale may have no creation), `incomeCents` (`int`, net, D11), `totalTaxedCents` (`int`, gross), `currency` (`String`)
+- [x] A `protected` no-args constructor, one public constructor with all fields except `id`, getters, no setters (a sale never changes after it happens) (getters follow the field names: `getCultsCreationId`; `getId()` returns `Long`, because unboxing a `null` id throws `NullPointerException`)
+- [x] No `double`/`float`, no import from `dto` (first version had `MoneyDto`/`SaleCreationDto` fields; changed to flat fields)
+- [x] `SaleRepository extends JpaRepository<Sale, Long>` with `@Query("select s.cultsSaleId from Sale s") List<String> findAllCultsSaleIds()` (Foxeek; Claude gives the `@Query` hint: a JPQL query uses entity and field names, not table and column names; used in P1-13) (returns `List<String>`, not `Optional<List<String>>`: an empty list already means "none")
+- [x] D17 in `docs/DECISIONS.md` (Claude, 2–4 lines): `createdAt` is an `Instant`, and the link to the creation is the String `cultsCreationId`, not a `@ManyToOne`. Why: see the note below
+- [x] Proof: `\d sale` in psql shows `created_at` as `timestamp(6) with time zone`, a unique constraint on `cults_sale_id`, and `cults_creation_id` without "not null" (all three true; `income_cents` and `total_taxed_cents` got NOT NULL by themselves, because they are primitive `int`)
+- [x] The app starts with no errors; `.\mvnw.cmd test` passes (started in 4.1 s, 27 sales / 52.33 EUR, 0 key hits)
+- [x] Foxeek explains in chat why `Instant` and not `OffsetDateTime` here (e.g. "Postgres stores the moment in UTC and forgets the `+01:00` offset, so an `OffsetDateTime` comes back with another offset. `Instant` is just the moment; we pick the time zone once, when we group by month in P1-16") (Foxeek: "with `Instant` we get back the value we parsed, not an unknown offset"; Claude added: the moment is the same in both, only the offset changes)
 Note (team-lead choices, for D17): `Instant` because Postgres `timestamptz` keeps the moment, not the offset; `Instant` says exactly that, and the code that needs a calendar month must choose the zone on purpose. String `cultsCreationId` because it is the simplest for a 30-min task: no relation mapping, no lazy loading, no rule that creations must be saved first, and a sale with `creation = null` or for a deleted model still saves. Stats can join by id in Java. A `@ManyToOne` is in the Parking lot.
 Java practice: time types — `Instant` (a moment on the UTC time line) vs `OffsetDateTime` (moment + offset) vs `LocalDateTime` (no zone at all: not a moment).
 Size: S (≤30 min)
 
 ### P1-13 Sync sales without duplicates (skip known Cults sale ids)
-Status: Ready
+Status: Done (2026-12-20)
 Why: the sync runs every day (P1-20); each sale must be in the table exactly once, or the revenue is wrong.
 Who: Foxeek writes `SyncService.syncSales()` and changes the temporary `SalesLogRunner` to call it.
 Acceptance criteria:
-- [ ] `syncSales()` gets all sales with `fetchMySales()`
-- [ ] The known ids are loaded once with `findAllCultsSaleIds()` into a `Set<String>` (`HashSet`). No database query per sale inside the loop (no `existsBy...` in the loop)
-- [ ] For each sale: id in the set → skip; not in the set → map it to a new `Sale`, save it, and add its id to the set (so the same sale twice in one fetch is saved once; hint: `Set.add` returns `false` when the value is already there)
-- [ ] Mapping: `createdAt` → `dto.createdAt().toInstant()`; `creation = null` → `cultsCreationId = null` (no crash); `income.cents` → `incomeCents`; `totalTaxed.cents` → `totalTaxedCents`; `currency` from `income`
-- [ ] Known sales are never updated (a sale does not change)
-- [ ] One log line per sync: "Sales synced: N new, M skipped"
-- [ ] Proof run 1 (empty table): "27 new, 0 skipped"; `select count(*) from sale` = 27; `select sum(income_cents) from sale` = 5233 (= 52.33 EUR, P1-06)
-- [ ] Proof run 2: "0 new, 27 skipped"; the count is still 27
-- [ ] `SalesLogRunner` calls `syncService.syncSales()` (temporary; removed in P1-20)
-- [ ] `.\mvnw.cmd test` passes
-- [ ] Foxeek explains in chat (1) why a `Set` and not a `List` for `contains` (e.g. "`HashSet` jumps to the right bucket by `hashCode`; a `List` checks every element") and (2) why this works with `String` but would not work with a `Set<Sale>` (e.g. "`String` overrides `equals` and `hashCode` by content; `Sale` has neither, so two objects for the same sale count as different")
+- [x] `syncSales()` gets all sales with `fetchMySales()`
+- [x] The known ids are loaded once with `findAllCultsSaleIds()` into a `Set<String>` (`HashSet`). No database query per sale inside the loop (no `existsBy...` in the loop)
+- [x] For each sale: id in the set → skip; not in the set → map it to a new `Sale`, save it, and add its id to the set (so the same sale twice in one fetch is saved once; hint: `Set.add` returns `false` when the value is already there)
+- [x] Mapping: `createdAt` → `dto.createdAt().toInstant()`; `creation = null` → `cultsCreationId = null` (no crash); `income.cents` → `incomeCents`; `totalTaxed.cents` → `totalTaxedCents`; `currency` from `income`
+- [x] Known sales are never updated (a sale does not change)
+- [x] One log line per sync: "Sales synced: N new, M skipped"
+- [x] Proof run 1 (empty table): "27 new, 0 skipped"; `select count(*) from sale` = 27; `select sum(income_cents) from sale` = 5233 (= 52.33 EUR, P1-06) (all three true; all 27 `cults_creation_id` values match a `creation.cults_id`)
+- [x] Proof run 2: "0 new, 27 skipped"; the count is still 27
+- [x] `SalesLogRunner` calls `syncService.syncSales()` (temporary; removed in P1-20)
+- [x] `.\mvnw.cmd test` passes
+- [x] Foxeek explains in chat (1) why a `Set` and not a `List` for `contains` (e.g. "`HashSet` jumps to the right bucket by `hashCode`; a `List` checks every element") and (2) why this works with `String` but would not work with a `Set<Sale>` (e.g. "`String` overrides `equals` and `hashCode` by content; `Sale` has neither, so two objects for the same sale count as different") (Foxeek: (1) "`HashSet` finds by `hashCode`, a `List` checks all elements"; (2) `contains` gives `false`, "because `Object` compares references, not `cultsSaleId`". Claude added: inside the bucket `HashSet` still calls `equals`, so both methods matter)
 Java practice: `Set` vs `List` for `contains`; the `equals`/`hashCode` contract (equal objects must have the same hash code).
 Size: S (≤30 min)
 

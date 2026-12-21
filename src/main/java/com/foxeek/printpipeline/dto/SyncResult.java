@@ -1,4 +1,4 @@
 package com.foxeek.printpipeline.dto;
 
-public record SyncResult(int created, int updated) {
+public record SyncResult(int created, int existing) {
 }

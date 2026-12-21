@@ -68,3 +68,8 @@ Trade-offs and checks:
 For now Hibernate creates the tables from the `@Entity` classes: `spring.jpa.hibernate.ddl-auto: update`, on Postgres and on the H2 test database (D14). In P1-21, before the first deploy, Flyway migrations (versioned SQL files) take over and `ddl-auto` becomes `validate`.
 Why: the simplest start. No SQL to write while the entities still change every task, and the dev database can be dropped and synced again at any time (all data comes from Cults).
 Trade-off: `update` only adds tables and columns. It never drops or changes a column (a renamed field leaves the old column behind) and keeps no history of changes, so it is not safe for the real data on the server.
+
+## D17 — `Sale.createdAt` is an `Instant`; the link to the model is a String id (2026-12-20)
+`Sale.createdAt` is an `Instant`, not an `OffsetDateTime`. `Sale` keeps the Cults model id as a plain `String cultsCreationId` (nullable), not a `@ManyToOne` to `Creation`.
+Why `Instant`: Postgres `timestamptz` stores the moment in UTC and drops the offset, so an `OffsetDateTime` would come back with another offset than Cults sent. `Instant` is exactly "a moment". The code that needs a calendar month (P1-16) must choose the time zone on purpose.
+Why a String id: no relation mapping and no lazy loading, creations do not have to be saved first, and a sale with no creation or for a deleted model still saves. Stats join sales to creations by id in Java. A `@ManyToOne` waits in the Parking lot.

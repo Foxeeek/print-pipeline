@@ -2,6 +2,28 @@
 
 Newest entry first.
 
+## 2026-12-20 (night) — Sales in Postgres: 27 sales, 52.33 € net, no duplicates
+
+- Task: P1-12 Entity `Sale` + repository — Done; P1-13 Sync sales without duplicates — Done
+- What works now:
+  - Foxeek wrote `entity/Sale` (`Long id`, unique `cultsSaleId`, `Instant createdAt`, nullable `String cultsCreationId`, `int incomeCents`, `int totalTaxedCents`, `currency`; getters only) with a parameter object `entity/SaleDetails`, and `SaleRepository.findAllCultsSaleIds()` (`@Query("select s.cultsSaleId from Sale s")`, returns `List<String>`). Claude wrote D17 (`Instant`; String id instead of `@ManyToOne`).
+  - `\d sale`: `created_at` is `timestamp(6) with time zone`, UNIQUE CONSTRAINT on `cults_sale_id`, `cults_creation_id` nullable. `income_cents` and `total_taxed_cents` got NOT NULL by themselves (primitive `int`).
+  - `SyncService.syncSales()`: known ids loaded once into a `Set<String>` (`addAll`), `knownIds.add(id)` both checks and remembers, new sales saved, known ones skipped, never updated. Logs "Sales synced: N new, M skipped". `SalesLogRunner` calls it (temporary, removed in P1-20).
+  - `SyncResult(created, updated)` → `SyncResult(created, existing)`: one record that is true for both syncs (Foxeek: a second record only for another field name makes no sense).
+  - Proof: run 1 "27 new, 0 skipped"; runs 2 and 3 "0 new, 27 skipped"; 27 rows, 27 distinct ids, `sum(income_cents)` = 5233 = 52.33 €; all 27 `cults_creation_id` match a `creation.cults_id` (ready for the stats join). `mvnw test` passes, 0 key hits in the log.
+  - `.obsidian/` added to `.gitignore`.
+  - Bugs found in review and fixed by Foxeek: DTO field renamed `creation` → `cultsCreationId` (Jackson matches JSON keys, so it would always be `null`); `toString()` on a record instead of `.identifier()`; an empty `HashSet` that ignored the DB ids; then `String.valueOf(ids)` that put the whole list into the set as ONE string.
+- Java learned:
+  - Pass-by-value: Java copies the reference, not the object; safe without a copy because `Instant` (and `String`) are immutable. A mutable `java.util.Date` would need a defensive copy.
+  - `Instant` vs `OffsetDateTime`: the moment is the same, only the offset changes; Postgres `timestamptz` keeps UTC and drops `+01:00`, so an `OffsetDateTime` comes back with another offset and `equals` says `false`. The time zone is chosen once, for the monthly stats (P1-16).
+  - Entity rules: no DTO types as fields (Hibernate cannot map a record that is not `@Embeddable`); `Long` getter, because unboxing a `null` id throws `NullPointerException`; getter names follow field names (JavaBeans).
+  - A derived query needs a real field (`findByCultsId` on `Sale` fails at startup); JPQL uses entity and field names, not table and column names. A list query returns an empty list, never `null`, so no `Optional<List<...>>`.
+  - `HashSet` vs `List`: `contains` is O(1) on average (hash → bucket → `equals`) vs O(n). `Set.add` returns `false` for a duplicate. `addAll(collection)` adds each element; `String.valueOf(list)` makes one string.
+  - `equals`/`hashCode`: `Object` compares references, so two `Sale` objects for the same sale are different in a `HashSet`; `String` overrides both by content. Contract: equal objects must have the same hash code; overriding only `equals` still breaks `HashSet`.
+  - Null-safe mapping with the ternary operator: `x == null ? null : x.identifier()`.
+- English to remember: —
+- Next: P1-14 Mockito test for `SyncService` (new, updated, duplicate). Ready has only P1-14 now: the team-lead moves the next tasks to Ready at the next `/start`.
+
 ## 2026-12-20 — Sync creations: my 5 models live in Postgres
 
 - Task: P1-11 Sync creations into the database (insert new, update existing) — Done

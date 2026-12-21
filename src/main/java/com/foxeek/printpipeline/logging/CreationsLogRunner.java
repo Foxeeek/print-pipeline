@@ -2,7 +2,6 @@ package com.foxeek.printpipeline.logging;
 
 import com.foxeek.printpipeline.client.CultsClient;
 import com.foxeek.printpipeline.dto.CreationDto;
-import com.foxeek.printpipeline.dto.SyncResult;
 import com.foxeek.printpipeline.service.SyncService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

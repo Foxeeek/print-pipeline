@@ -10,6 +10,7 @@ target/
 .idea/
 *.iml
 .vscode/
+.obsidian/
 
 # OS
 .DS_Store
