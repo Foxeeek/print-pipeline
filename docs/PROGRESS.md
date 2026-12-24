@@ -2,6 +2,26 @@
 
 Newest entry first.
 
+## 2026-12-24 — First Mockito tests: `SyncService` is protected
+
+- Task: P1-14 Mockito test for `SyncService` (new, updated, duplicate) — Done; P1-14b Test `newSaleIsSaved` — Done
+- What works now:
+  - Foxeek wrote `service/SyncServiceTest` (no Spring, no network, no database): `newCreationIsSaved`, `existingCreationIsUpdated`, `knownSaleIsSkipped`, `newSaleIsSaved`. `mvnw test`: 5 tests, 0 failures.
+  - Each test was checked by breaking the service: no `save`, wrong id, views and price swapped, no `updateFrom`, `save` called twice, a new `Creation` saved instead of the found one, known sales not skipped, income and totalTaxed swapped, `+01:00` ignored. Every break turns a test red. Foxeek did "known sales not skipped" himself and put the code back.
+- Java learned:
+  - A mock is an empty stand-in: it returns what `when` says and remembers its calls. There is no database inside: `save` stores nothing.
+  - given / when / then: prepare the mocks, make ONE call to the real service, check what it did. The first version called `save` itself and never called the service, so it could only pass.
+  - Mock the dependencies (`CultsClient`, repositories), never the class under test. `verify(service)` gives `NotAMockException`; a missing `@Mock` leaves `null` in the constructor.
+  - `Optional.empty()` = "not in the database", so the service creates the object; `Optional.of(existing)` = "found".
+  - A green test proves nothing until you see it red: break the code and run it (mutation testing). Foxeek noticed by himself that his green test was not a real check.
+  - Use different values in test data (100 and 250, not 123 and 123), or swapped fields stay hidden.
+  - `assertSame` checks that it is the same object, `assertEquals` checks the value. `ArgumentCaptor` holds the same object that the service passed, not a copy.
+  - `save` looks only at the `@Id` field: `id = null` → INSERT. A new `Creation` with a known `cultsId` would break the UNIQUE constraint (`DataIntegrityViolationException`), not overwrite the row.
+  - `10:00+01:00` is `09:00Z`: the local clock is one hour ahead of UTC. In a test, write the expected value by hand.
+  - No `@SpringBootTest` in a unit test: it starts the whole app, with the real database and the real Cults API.
+- English to remember: —
+- Next: Ready is empty. At the next `/start` the team-lead moves tasks to Ready, starting with P1-15 (conversion % + JUnit tests).
+
 ## 2026-12-20 (night) — Sales in Postgres: 27 sales, 52.33 € net, no duplicates
 
 - Task: P1-12 Entity `Sale` + repository — Done; P1-13 Sync sales without duplicates — Done

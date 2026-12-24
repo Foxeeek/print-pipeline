@@ -258,22 +258,34 @@ Java practice: `Set` vs `List` for `contains`; the `equals`/`hashCode` contract 
 Size: S (≤30 min)
 
 ### P1-14 Mockito test for `SyncService` (new, updated, duplicate)
-Status: Ready
+Status: Done (2026-12-24)
 Why: the sync logic decides what lands in the database; a fast unit test catches a duplicate or a lost update before the dashboard shows wrong numbers.
 Who: Foxeek writes `src/test/java/.../service/SyncServiceTest`. Claude reviews.
 Acceptance criteria:
-- [ ] No Spring context: `@ExtendWith(MockitoExtension.class)`, `@Mock` for `CultsClient`, `CreationRepository` and `SaleRepository`, and `@InjectMocks SyncService` (or `new SyncService(...)` in the test)
-- [ ] Test 1 "new creation is saved": the client returns 1 creation, `findByCultsId` returns `Optional.empty()`. An `ArgumentCaptor<Creation>` catches the object passed to `save`; the test checks `cultsId`, `name`, `viewsCount` and `priceCents`
-- [ ] Test 2 "existing creation is updated, not duplicated": `findByCultsId` returns an existing `Creation` with old views. After the sync, `save` was called exactly once (`verify(..., times(1))`) with the same object (`assertSame`), and it has the new `viewsCount`
-- [ ] Test 3 "known sale is skipped": `findAllCultsSaleIds` returns the sale's id, the client returns that sale, and `verify(saleRepository, never()).save(any())`
-- [ ] Each test has given / when / then parts (comments are fine) and a name that says the behaviour
-- [ ] Each test fails when the code is wrong: Foxeek removes the "skip known id" check once, sees test 3 go red, and puts it back
-- [ ] `.\mvnw.cmd test` passes; the new tests need no network and no database
-- [ ] Foxeek explains in chat what `when`, `verify` and `ArgumentCaptor` do (e.g. "`when` tells the mock what to return; `verify` checks that a call happened; `ArgumentCaptor` catches the object the service passed, so I can check its fields")
-- [ ] If Mockito reports `UnnecessaryStubbingException`: a `when(...)` is not used by that test; remove it (strict stubs)
-- [ ] If over 30 min: keep tests 1 and 2, and test 3 becomes its own task
+- [x] No Spring context: `@ExtendWith(MockitoExtension.class)`, `@Mock` for `CultsClient`, `CreationRepository` and `SaleRepository`, and `@InjectMocks SyncService` (or `new SyncService(...)` in the test)
+- [x] Test 1 "new creation is saved": the client returns 1 creation, `findByCultsId` returns `Optional.empty()`. An `ArgumentCaptor<Creation>` catches the object passed to `save`; the test checks `cultsId`, `name`, `viewsCount` and `priceCents`
+- [x] Test 2 "existing creation is updated, not duplicated": `findByCultsId` returns an existing `Creation` with old views. After the sync, `save` was called exactly once (`verify(..., times(1))`) with the same object (`assertSame`), and it has the new `viewsCount`
+- [x] Test 3 "known sale is skipped": `findAllCultsSaleIds` returns the sale's id, the client returns that sale, and `verify(saleRepository, never()).save(any())`
+- [x] Each test has given / when / then parts (comments are fine) and a name that says the behaviour
+- [x] Each test fails when the code is wrong: Foxeek removes the "skip known id" check once, sees test 3 go red, and puts it back
+- [x] `.\mvnw.cmd test` passes; the new tests need no network and no database
+- [x] Foxeek explains in chat what `when`, `verify` and `ArgumentCaptor` do (e.g. "`when` tells the mock what to return; `verify` checks that a call happened; `ArgumentCaptor` catches the object the service passed, so I can check its fields") (Foxeek, with a basket: `when` = "we say there are 3 apples in the basket"; `verify` = "we check that somebody took the apples out"; `ArgumentCaptor` = "a person who shows you what was in the basket". Claude added: the captor holds the same object, not a copy, so `assertSame` works)
+- [x] If Mockito reports `UnnecessaryStubbingException`: a `when(...)` is not used by that test; remove it (strict stubs) (not needed: not reported)
+- [x] If over 30 min: keep tests 1 and 2, and test 3 becomes its own task (not needed: all 3 tests are written)
 Java practice: Mockito — `when(...).thenReturn(...)`, `verify(...)`, `never()`, `ArgumentCaptor`; a unit test with mocks vs the Spring context test.
 Size: S (≤30 min)
+
+### P1-14b Test `newSaleIsSaved`
+Status: Done (2026-12-24)
+Why: found in the P1-14 review: no test covered saving a new sale, or a sale with no creation.
+Who: Foxeek.
+Acceptance criteria:
+- [x] `findAllCultsSaleIds()` returns an empty list; the captor catches the saved `Sale`
+- [x] All 6 fields are checked; `creation = null` gives `cultsCreationId = null`; `10:00+01:00` is saved as `09:00Z`
+- [x] The test turns red when the service is broken: no `save`, no null check, income and totalTaxed swapped, wrong currency, offset ignored
+- [x] `.\mvnw.cmd test` passes (5 tests)
+Java practice: Mockito, `OffsetDateTime` → `Instant`.
+Size: S (about 10 min)
 
 ### Next (not Ready yet, in this order)
 
