@@ -2,6 +2,26 @@
 
 Newest entry first.
 
+## 2026-12-24 (second session) — Conversion %: first stats logic with JUnit tests
+
+- Task: P1-15 Stats: conversion % + JUnit tests — Done
+- What works now:
+  - Foxeek wrote `service/StatsCalculator.conversionPercent(int salesCount, int viewsCount)`: a plain class (no Spring, no database), returns a `BigDecimal` in percent with 2 decimals, `HALF_UP`; 0 views → `0.00`.
+  - Foxeek wrote `service/StatsCalculatorTest`: one `@ParameterizedTest` with 7 `@CsvSource` rows + `zeroViewsGivesZero`. All 13 tests pass.
+  - The tests were checked by breaking the code: without the 0-views check 2 runs go red (`1`/`0`, `0`/`0`; Foxeek did it and put the check back); `HALF_DOWN` instead of `HALF_UP` turns `1`/`800` red.
+  - The team-lead moved P1-15, P1-16, P1-16b (new: one row per model) and P1-17 to Ready. Phase 1: 16 of 26 tasks done.
+- Java learned:
+  - `int / int` is always `int`, the decimals are cut off, not rounded: `7 / 2` = 3, `1 / 200` = 0. The type on the left does not help: `double z = 1 / 200` is `0.0`; `1.0 / 200` is `0.005`. (First answer was "a double"; repeat this one.)
+  - Round last: `divide(..., 2, HALF_UP)` before `multiply(100)` gave `1.00` for `1`/`200` instead of `0.50`. Multiply first, then divide.
+  - `BigDecimal.divide(x)` without rounding throws `ArithmeticException` when the division never ends (2 ÷ 3), and also when dividing by zero.
+  - Scale = digits after the point; `MathContext(2)` = 2 significant digits in total (150 became `1.5E+2`).
+  - `BigDecimal.equals` compares the number and the scale: `0.5` ≠ `0.50`; `compareTo` compares only the number. `new BigDecimal("0.50")` keeps the zero, `BigDecimal.valueOf(0.50)` loses it.
+  - `assertEquals(0.50, bigDecimal)` always fails: `Double` and `BigDecimal` are different classes.
+  - `@ParameterizedTest` + `@CsvSource`: each row runs separately, so the first failure does not hide the others; JUnit converts the text to the parameter type (`expected` must be `BigDecimal`, not `int`). Foxeek did not want one method per case, and this is the answer.
+  - The same error 7 times is one error: read the first `[ERROR]` with the test name and the line below it.
+- English to remember: —
+- Next: P1-16 revenue per month. First decide the time zone for months (recommendation: `Europe/Paris`, same clock time as Poland; P1-24 checks whether Cults uses it).
+
 ## 2026-12-24 — First Mockito tests: `SyncService` is protected
 
 - Task: P1-14 Mockito test for `SyncService` (new, updated, duplicate) — Done; P1-14b Test `newSaleIsSaved` — Done

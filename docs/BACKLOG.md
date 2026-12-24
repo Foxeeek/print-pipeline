@@ -36,7 +36,7 @@ Size: S
 
 ## Phase 1 — Sales Tracker
 
-Plan: 24 tasks (P1-01 … P1-24). On 2026-12-14 the old P1-10 was split in two (one entity per task) and a Flyway task was added (D16). 15 tasks are left after P1-09. Foxeek's tasks have taken 1–2 evenings each (P1-06, P1-07), so plan 4–6 weeks: the **end of January 2027** holds only if the holidays stop the work for no more than a week. Claude-only tasks (P1-01, P1-04, P1-22) are fast. If a task goes over 30 min, stop, write down what is done, and split it.
+Plan: 26 tasks (P1-01 … P1-24, plus P1-14b and P1-16b). On 2026-12-14 the old P1-10 was split in two (one entity per task) and a Flyway task was added (D16). On 2026-12-24: 16 done, 10 left (9 of them need Foxeek). Foxeek's tasks have taken 1–2 evenings each (P1-06, P1-07), so plan 9–18 evenings: the **end of January 2027** holds only if the holidays stop the work for no more than a week. Claude-only tasks (P1-01, P1-04, P1-22) are fast. If a task goes over 30 min, stop, write down what is done, and split it.
 Order: API first (see real data early) → database (one table, then fill it, then the next) → stats logic with tests → web page → daily sync → server.
 Who writes what (D2): Claude = build files, config, Docker, DTOs, repository interfaces, skeletons with TODOs. Foxeek = domain classes (entities), services, business rules, and their tests.
 
@@ -287,20 +287,97 @@ Acceptance criteria:
 Java practice: Mockito, `OffsetDateTime` → `Instant`.
 Size: S (about 10 min)
 
+### P1-15 Stats: conversion % + JUnit tests
+Status: Done (2026-12-24)
+Why: conversion (sales ÷ views) shows which models sell well for the attention they get; it is the first number of the dashboard logic.
+Who: Foxeek writes `service/StatsCalculator` and `src/test/java/.../service/StatsCalculatorTest`. Claude reviews and gives hints, not code.
+Acceptance criteria:
+- [x] `StatsCalculator` is a plain class in package `service`: no repository, no `CultsClient`, no Spring annotation yet (P1-18 connects it to Spring)
+- [x] One method `conversionPercent(int salesCount, int viewsCount)` returns a `BigDecimal` in percent, always with 2 decimals, rounded `HALF_UP`. No `double`/`float`
+- [x] Edge case 0 views: `0` sales / `0` views → `0.00`, and `1` sale / `0` views → `0.00` (no `ArithmeticException`)
+- [x] Edge case 0 sales: `0` / `100` → `0.00`
+- [x] Integer division trap: `1` / `200` → `0.50`. The result `0.00` means `int` was divided by `int`; the result `1.00` means the code rounded too early, before the step to percent
+- [x] Rounding: `1` / `3` → `33.33`, `2` / `3` → `66.67` (a division that never ends must not throw), and exactly half: `1` / `800` = 0.125 → `0.13`
+- [x] More sales than views: `3` / `2` → `150.00`. Do not cut it to 100: a strange number on the dashboard is a signal to check the data
+- [x] Each case above is a JUnit 5 test with a name that says the behaviour (one `@ParameterizedTest` for the rounding cases is allowed, not required). Expected values are written by hand, not calculated in the test (one `@ParameterizedTest` with 7 `@CsvSource` rows + `zeroViewsGivesZero`)
+- [x] The test has no `@SpringBootTest`, no Mockito and no database: it creates the object with `new`
+- [x] Foxeek removes the check for 0 views once, sees the test go red, and puts it back (2 runs red: `1`/`0` and `0`/`0`)
+- [x] `.\mvnw.cmd test` passes (the 5 old tests too) (13 tests)
+- [x] Foxeek explains in chat (1) what `1 / 200` gives in Java and why, and (2) why `assertEquals` says that the `BigDecimal` values `0.5` and `0.50` are different (first answer to (1) was "a double"; after a hint he explained why `double z = 1 / 200` and `1.0 / 200` differ: in `z` both operands are `int`. (2) "a different number of digits after the point"; Claude added the term scale)
+- [x] If over 30 min: keep 0 views, `1` / `200` and `2` / `3`; the other cases become their own task (not needed: all cases are covered)
+Open question (does not block this task, the method only gets two numbers; needed in P1-16b): what counts as a sale? Recommendation: every row in `sale` whose `cultsCreationId` equals the model's `cultsId`, also with income 0. Both numbers are then "all time": all sales ÷ total views.
+Java practice: JUnit 5 basics and edge cases; `int` division cuts off the decimals; `BigDecimal` division needs a scale and a rounding mode.
+Size: S (≤30 min)
+
+### P1-16 Stats: revenue per month for a list of sales + tests
+Status: Ready
+Why: revenue per month shows if the business grows; the roadmap asks for it per model, and this method works for any list of sales.
+Who: Foxeek writes the method in `StatsCalculator` and its tests. Claude reviews and gives hints, not code.
+Acceptance criteria:
+- [ ] `revenuePerMonth(List<Sale> sales)` returns a `Map<YearMonth, Long>`: month → sum of `incomeCents` (net, D11), in whole cents. No `double`/`float`
+- [ ] It is written with a stream and `Collectors.groupingBy` (hint: there is a version with 3 arguments; one of them chooses the kind of map)
+- [ ] The months come out in order, oldest first
+- [ ] The time zone is one named constant in `StatsCalculator`. The code never uses `ZoneId.systemDefault()`: the PC and the server can have different zones
+- [ ] Test "sales of one month are added": two sales in November (250 and 300 cents) and one in December → 2 entries, November = 550. `totalTaxedCents` has other values than `incomeCents`, so a mix-up turns the test red
+- [ ] Test "month border in winter": a sale at `2026-11-30T23:30:00Z` belongs to `2026-12`
+- [ ] Test "month border in summer": a sale at `2026-06-30T22:30:00Z` belongs to `2026-07` (this fails with a fixed `+01:00` offset: summer time is `+02:00`)
+- [ ] Test "empty list" → empty map, not `null`
+- [ ] A month with no sales is not in the map (the page decides later if it shows a 0)
+- [ ] Foxeek uses one `Stream` variable twice once, reads the exception, and reverts it. He explains in chat why the second use fails and why calling `sales.stream()` again is fine
+- [ ] `.\mvnw.cmd test` passes; the tests need no Spring and no database
+- [ ] If over 30 min: keep the method, the "added" test and the winter border test; the rest becomes its own task
+Open question (answer before you write the constant): which time zone? Recommendation: `Europe/Paris`. Cults is a French site, so its dashboard probably uses it, and Poland has the same clock time all year. This is an assumption; P1-24 checks it against the Cults dashboard.
+Java practice: streams — `groupingBy` with a second collector for the sum; a stream can be used only once; `Instant` + time zone → `YearMonth`.
+Size: S (≤30 min)
+
+### P1-16b Stats: one row per model (join sales to creations) + tests
+Status: Ready
+Why: the dashboard shows one row per model; this step puts views, sales, revenue and conversion together. Split from P1-17, because join + sorting does not fit in 30 min.
+Who: Foxeek writes the record `dto/ModelStats` (next to `SyncResult`), the method in `StatsCalculator`, and the tests. Claude reviews and gives hints, not code.
+Acceptance criteria:
+- [ ] `ModelStats` is a record: `cultsId`, `name`, `viewsCount` (`int`), `salesCount` (`int`), `revenueCents` (`long`, net), `conversionPercent` (`BigDecimal`), `revenuePerMonth` (`Map<YearMonth, Long>`)
+- [ ] `modelStats(List<Creation> creations, List<Sale> sales)` returns a `List<ModelStats>`: exactly one row per creation. No sorting yet (P1-17)
+- [ ] The join is `Sale.cultsCreationId` = `Creation.cultsId` (D17). The sales are grouped by model once, before the rows are built
+- [ ] It calls `conversionPercent` and `revenuePerMonth`; their logic is not copied
+- [ ] Test "two models": each model gets only its own sales (check `salesCount`, `revenueCents` and `conversionPercent` with different numbers for each model)
+- [ ] Test "model with no sales": it still has a row with 0 sales, 0 cents, `0.00` % and an empty map (trap: a lookup in a `Map` gives `null` for a missing key)
+- [ ] Test "sale without a model": one sale with `cultsCreationId = null` and one with an unknown id do not crash the method and are in no row (trap: `groupingBy` does not accept a `null` key)
+- [ ] `.\mvnw.cmd test` passes; the tests need no Spring and no database (`new Creation(...)` and `new Sale(...)` are enough, no mocks)
+- [ ] Foxeek explains in chat what `Map.get` returns for a missing key and which `Map` method avoids the `null` check
+- [ ] If over 30 min: keep the method, "two models" and "model with no sales"; the "sale without a model" part becomes its own task
+Open question: should sales without a model be visible somewhere? Recommendation: not now. All 27 sales matched a model on 2026-12-20, so nothing is lost today. If P1-24 finds a difference, add one "Other" row then.
+Java practice: `Map` as a lookup table — `get` vs `getOrDefault`, `null` keys; a record as a result type.
+Size: S (≤30 min)
+
+### P1-17 Stats: top models first (by revenue, then sales) + test
+Status: Ready
+Why: the best models must be at the top of the dashboard, so Foxeek sees at once what to make more of.
+Who: Foxeek writes the method in `StatsCalculator` and the tests. Claude reviews and gives hints, not code.
+Acceptance criteria:
+- [ ] `topModelsFirst(List<ModelStats> stats)` returns a new sorted list: `revenueCents` from high to low; same revenue → `salesCount` from high to low; still the same → `name` A–Z (so models with 0 sales do not change places after every sync)
+- [ ] The order is built with `Comparator.comparing...` and `thenComparing...`, not with a hand-written `compare` that subtracts numbers
+- [ ] The list that comes in is not changed. The test passes a `List.of(...)`, which throws an exception if the method tries to sort it in place
+- [ ] Test "revenue first": a model with fewer sales but more revenue is above a model with more sales
+- [ ] Test "same revenue": the model with more sales is first
+- [ ] Test "same revenue and sales": A–Z by name
+- [ ] In every test the input is NOT already in the right order (otherwise a method that does nothing passes)
+- [ ] Foxeek moves `reversed()` to the end of the chain once, sees which test goes red, and puts it back
+- [ ] `.\mvnw.cmd test` passes; the tests need no Spring and no database
+- [ ] Foxeek explains in chat (1) what `reversed()` turns around: only the last rule or everything before it, and (2) pass-by-value: if the method sorted the given list in place, would the caller see it, and why
+Java practice: `Comparator` chains — `reversed()` and `thenComparing`; pass-by-value again (a copy of the reference, the same list).
+Size: S (≤30 min)
+
 ### Next (not Ready yet, in this order)
 
 A task moves to Ready only when there are fewer than 5 Ready tasks. Each one gets full acceptance criteria then.
 
-1. **P1-15 Stats: conversion % per model + JUnit tests (views = 0 → 0 %, rounding)** — Foxeek. Practice: JUnit 5 basics and edge cases.
-2. **P1-16 Stats: revenue per month for a list of sales + tests** — Foxeek. `createdAt` is an `Instant` (D17), so "month" needs a time zone chosen on purpose. Practice: streams `groupingBy` by `YearMonth`; a stream can be used only once.
-3. **P1-17 Stats: top models first (by revenue, then sales) + test** — Foxeek. Practice: `Comparator.comparing(...).reversed().thenComparing(...)`.
-4. **P1-18 REST endpoint `GET /api/stats` + `@WebMvcTest`** — Claude: response DTO. Foxeek: controller + test. Practice: layers controller → service → repository; `@MockitoBean`.
-5. **P1-19 Dashboard page (one table, readable on a phone)** — Claude: Thymeleaf HTML/CSS. Foxeek: the `@Controller` method. Practice: `@Controller` + `Model` vs `@RestController`.
-6. **P1-20 Daily sync with `@Scheduled` (once at start + daily at 06:00); remove the temporary `CreationsLogRunner` and `SalesLogRunner`** — Foxeek. Practice: `@EnableScheduling`, cron, time zone.
-7. **P1-21 Flyway migrations instead of `ddl-auto: update` (D16)** — Claude: Flyway dependency and config; check first that the Flyway version supports Postgres 18 and runs on H2 for the tests. Foxeek: `V1__create_creation_and_sale.sql` from the current tables (`\d creation`, `\d sale` as a guide), then `ddl-auto: validate`. The dev database can simply be dropped and synced again (all data comes from Cults). Practice: SQL `CREATE TABLE`, `UNIQUE`; why schema changes need versions.
-8. **P1-22 Dockerfile + `compose.yaml` with app + Postgres, small memory (e.g. `-Xmx256m`)** — Claude. Check the AVX rule for every image (`eclipse-temurin:21-jre`, `postgres`). No Java practice (Docker).
-9. **P1-23 Deploy on the home server** — Foxeek runs, Claude guides: first rename or delete the old `~/print-pipeline` folder (same name as the new clone), then `git clone`, copy `.env`, `docker compose up -d`, open from the phone over Tailscale. No Java practice (ops).
-10. **P1-24 Check the numbers against the Cults dashboard (3 models, 2 months: views, sales, revenue); fix differences (time zone, gross vs net)** — Foxeek + team-lead. This is the Phase 1 "Done when" check (like a PQ in pharma validation).
+1. **P1-18 REST endpoint `GET /api/stats` + `@WebMvcTest`** — Claude: response DTO. Foxeek: controller + test. Practice: layers controller → service → repository; `@MockitoBean`.
+2. **P1-19 Dashboard page (one table, readable on a phone)** — Claude: Thymeleaf HTML/CSS. Foxeek: the `@Controller` method. Practice: `@Controller` + `Model` vs `@RestController`.
+3. **P1-20 Daily sync with `@Scheduled` (once at start + daily at 06:00); remove the temporary `CreationsLogRunner` and `SalesLogRunner`** — Foxeek. Practice: `@EnableScheduling`, cron, time zone.
+4. **P1-21 Flyway migrations instead of `ddl-auto: update` (D16)** — Claude: Flyway dependency and config; check first that the Flyway version supports Postgres 18 and runs on H2 for the tests. Foxeek: `V1__create_creation_and_sale.sql` from the current tables (`\d creation`, `\d sale` as a guide), then `ddl-auto: validate`. The dev database can simply be dropped and synced again (all data comes from Cults). Practice: SQL `CREATE TABLE`, `UNIQUE`; why schema changes need versions.
+5. **P1-22 Dockerfile + `compose.yaml` with app + Postgres, small memory (e.g. `-Xmx256m`)** — Claude. Check the AVX rule for every image (`eclipse-temurin:21-jre`, `postgres`). No Java practice (Docker).
+6. **P1-23 Deploy on the home server** — Foxeek runs, Claude guides: first rename or delete the old `~/print-pipeline` folder (same name as the new clone), then `git clone`, copy `.env`, `docker compose up -d`, open from the phone over Tailscale. No Java practice (ops).
+7. **P1-24 Check the numbers against the Cults dashboard (3 models, 2 months: views, sales, revenue); fix differences (time zone, gross vs net)** — Foxeek + team-lead. This is the Phase 1 "Done when" check (like a PQ in pharma validation).
 
 ## Parking lot (ideas, not now)
 
